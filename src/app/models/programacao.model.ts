@@ -3,11 +3,18 @@ import { num } from '../util/formato';
 import { Ajustes, BaseOS, valorNaBase } from './base.model';
 import { Ordem, Situacao, atrasada, diaDe, executada, situacao } from './ordem.model';
 
-// Regra: só OS pendente com prazo no mês atual pode ser programada, e nunca para depois do fim do mês atual
+// Regra: só OS pendente com prazo no mês atual pode ser programada, e só de hoje até o prazo
 export const prazoNoMesAtual = (r: Pick<Ordem, 'prazo'>) => !!r.prazo && r.prazo >= MES_DE && r.prazo <= MES_ATE;
 export const podeProgramar = (r: Ordem) => !executada(r) && prazoNoMesAtual(r);
 export const diaNoMesAtual = (k: string) => k >= MES_DE && k <= MES_ATE;
-export const passaDoMes = (r: Pick<Ordem, 'status' | 'prazo'>, dia: string) => !executada(r) && prazoNoMesAtual(r) && dia > MES_ATE;
+/** Dia do mês atual que ainda aceita agendamento. */
+export const diaAgendavel = (k: string) => k >= HOJE && k <= MES_ATE;
+/** Por que a pendente não pode ir para `dia` ('' = pode). Com o prazo já vencido, vale até o fim do mês. */
+export function foraDaJanela(r: Pick<Ordem, 'status' | 'prazo'>, dia: string): '' | 'passada' | 'prazo' {
+  if (!dia || executada(r) || !prazoNoMesAtual(r)) return '';
+  if (dia < HOJE) return 'passada';
+  return dia > (r.prazo < HOJE ? MES_ATE : r.prazo) ? 'prazo' : '';
+}
 
 // ---------- calendário ----------
 export interface DiaOS { exec: number; pend: number; late: number; itens: Ordem[] }

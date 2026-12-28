@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, linkedSignal, signal } from '@angular/core';
-import { AbaAgendar, DiaOS, diaNoMesAtual, paraAgendar, podeProgramar, porDia, porSituacao } from '../models/programacao.model';
+import { AbaAgendar, DiaOS, diaAgendavel, paraAgendar, podeProgramar, porDia, porSituacao } from '../models/programacao.model';
 import { diaDe, situacao } from '../models/ordem.model';
 import { mesDe } from '../models/periodo.model';
 import { JanelaService } from '../services/janela.service';
@@ -28,7 +28,7 @@ export class CalendarioController {
     const maior = Math.max(1, ...cel.filter((c) => c.d.getMonth() === m).map((c) => c.g?.itens.length || 0));
     return cel.map(({ d, k, g }) => {
       const fora = d.getMonth() !== m, n = g?.itens.length || 0;
-      return { k, dia: d.getDate(), mes: d.getMonth(), fora, hoje: k === HOJE, fimDeSemana: d.getDay() % 6 === 0, agenda: diaNoMesAtual(k), calor: fora || !n ? 0 : Math.max(0.15, n / maior), g, itens: g ? g.itens.slice().sort(porSituacao).slice(0, 3) : [] };
+      return { k, dia: d.getDate(), mes: d.getMonth(), fora, hoje: k === HOJE, fimDeSemana: d.getDay() % 6 === 0, agenda: diaAgendavel(k), calor: fora || !n ? 0 : Math.max(0.15, n / maior), g, itens: g ? g.itens.slice().sort(porSituacao).slice(0, 3) : [] };
     });
   });
   readonly resumo = computed(() => {
@@ -62,7 +62,7 @@ export class CalendarioController {
     const itens = (this.dias().get(k)?.itens || []).slice().sort((a, b) => porSituacao(a, b) || a.os.localeCompare(b.os)), n = { exec: 0, pend: 0, late: 0 };
     for (const r of itens) n[situacao(r)]++;
     const d = lerIso(k), visiveis = itens.slice(0, this.limiteDia());
-    return { k, titulo: `${d.getDate()} de ${MESES[d.getMonth()]}`, semana: cap(SEMANA[d.getDay()]) + (k === HOJE ? ' · hoje' : ''), total: itens.length, n, visiveis, restam: itens.length - visiveis.length, agenda: diaNoMesAtual(k) };
+    return { k, titulo: `${d.getDate()} de ${MESES[d.getMonth()]}`, semana: cap(SEMANA[d.getDay()]) + (k === HOJE ? ' · hoje' : ''), total: itens.length, n, visiveis, restam: itens.length - visiveis.length, agenda: diaAgendavel(k) };
   });
   abrirDia(k: string): void { this.dia.set(k); }
   fecharDia(): void { this.dia.set(null); }

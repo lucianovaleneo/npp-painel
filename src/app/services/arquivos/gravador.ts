@@ -47,7 +47,9 @@ export function gerarXlsx(sheet: string, head: string[], rows: Valor[][]): Blob 
     ['xl/worksheets/sheet1.xml', `${X}<worksheet xmlns="${NS}spreadsheetml/2006/main"><dimension ref="${ref}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((v, i) => `<col min="${i + 1}" max="${i + 1}" width="${v}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${head.map((h, c) => cell(h, 1, c, 1)).join('')}</row>${rows.map((r, i) => `<row r="${i + 2}">${r.map((v, c) => cell(v, i + 2, c)).join('')}</row>`).join('')}</sheetData><autoFilter ref="${ref}"/></worksheet>`],
   ]);
 }
-export const gerarCsv = (head: string[], rows: Valor[][]) => new Blob(['\uFEFF' + [head, ...rows].map((r) => r.map((v) => `"${(typeof v === 'number' ? String(v).replace('.', ',') : String(v ?? '')).replace(/"/g, '""')}"`).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
+// texto começado por = + - @ seria executado como fórmula pelo Excel; número com sinal continua número
+const semFormula = (s: string) => (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d+([.,]\d+)?$/.test(s) ? `'${s}` : s);
+export const gerarCsv = (head: string[], rows: Valor[][]) => new Blob(['\uFEFF' + [head, ...rows].map((r) => r.map((v) => `"${(typeof v === 'number' ? String(v).replace('.', ',') : semFormula(String(v ?? ''))).replace(/"/g, '""')}"`).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' });
 // KML 2.2
 const COR_KML: Record<Situacao, string> = { exec: 'ff3d8400', pend: 'ff1aa2e0', late: 'ff3d26d7' }; // aabbggrr
 export function gerarKml(titulo: string, pastas: PastaKml[]): Blob {

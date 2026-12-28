@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Campo, DadosOrdem, Ordem, dadosDe, diaDe, emBranco } from '../../models/ordem.model';
-import { diaNoMesAtual, passaDoMes, prazoNoMesAtual } from '../../models/programacao.model';
+import { diaAgendavel, foraDaJanela, prazoNoMesAtual } from '../../models/programacao.model';
 import { OrdensService } from '../../services/ordens.service';
 import { ToastService } from '../../services/toast.service';
 import { HOJE, MES_ATE, MES_ATUAL, fimDoMes, fmtD } from '../../util/datas';
@@ -55,7 +55,7 @@ export class OrdemController {
     this.ordem = id ? this.ordens.obter(id) : undefined;
     if (this.ordem) this.dados.set(dadosDe(this.ordem));
     else {
-      const d = dia && diaNoMesAtual(dia) ? dia : HOJE, f = this.painel.filtros(), unico = (l: string[]) => (l.length === 1 ? l[0] : '');
+      const d = dia && diaAgendavel(dia) ? dia : HOJE, f = this.painel.filtros(), unico = (l: string[]) => (l.length === 1 ? l[0] : '');
       this.dados.set({ ...emBranco(), status: 'PENDENTE', classificacao: 'CARTEIRA', prog: d, prazo: fimDoMes(d), regiao: unico(f.regiao), tipo: unico(f.tipo),
         recurso: unico(f.recurso), prioridade: unico(f.prioridade), executor: unico(f.executor) || 'PROPRIO' });
     }
@@ -84,14 +84,23 @@ export class OrdemController {
   /** Devolve true quando gravou. */
   salvar(): boolean {
     if (this.acoes.bloqueado()) return false;
+    const antiga = this.ordem;
+    if (antiga && !this.ordens.obter(antiga.id)) { // salvar agora criaria uma cópia
+      this.toast.mostrar('Nada foi salvo', `${antiga.os} foi excluída por outra pessoa.`, 'warn');
+      return false;
+    }
     const d = Object.fromEntries(Object.entries(this.dados()).map(([k, v]) => [k, String(v ?? '').trim()])) as DadosOrdem, ruins = new Set<Campo>();
     for (const c of SECOES.flatMap((s) => s.campos)) if (this.obrigatorio(c) && !d[c.nome]) ruins.add(c.nome);
     if (this.executada() && !d.exec) ruins.add('exec');
     this.invalidos.set(ruins);
     if (ruins.size) { this.toast.mostrar('Campos obrigatórios', 'Preencha os campos destacados.', 'warn'); return false; }
-    if (passaDoMes(d, d.prog)) {
+    // uma programação antiga não impede editar os outros campos
+    const mudouData = !antiga || (['prog', 'prazo', 'status'] as const).some((c) => d[c] !== antiga[c]);
+    const fora = mudouData ? foraDaJanela(d, d.prog) : '';
+    if (fora) {
       this.invalidos.set(new Set(['prog']));
-      this.toast.mostrar('Programação inválida', `Prazo no mês atual: programe até ${fmtD(MES_ATE)}.`, 'warn');
+      this.toast.mostrar('Programação inválida', fora === 'passada' ? 'A data programada já passou.'
+        : `Programe até ${fmtD(d.prazo < HOJE ? MES_ATE : d.prazo)}.`, 'warn');
       return false;
     }
     if (d.status !== 'EXECUTADO') d.exec = '';

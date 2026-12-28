@@ -80,6 +80,13 @@ describe('programação', () => {
     expect(pode.length).toBe(1646);
     expect(pode.every((r) => r.status !== 'EXECUTADO' && r.prazo.startsWith('2026-12'))).toBe(true);
   });
+  it('só de hoje até o prazo; atrasada vai até o fim do mês', () => {
+    const f = m.prog.foraDaJanela, r = { status: 'PENDENTE', prazo: '2026-12-28' };
+    expect([f(r, '2026-12-24'), f(r, '2026-12-25'), f(r, '2026-12-28'), f(r, '2026-12-29')]).toEqual(['passada', '', '', 'prazo']);
+    const vencida = { status: 'PENDENTE', prazo: '2026-12-10' };
+    expect([f(vencida, '2026-12-10'), f(vencida, '2026-12-31'), f(vencida, '2027-01-01')]).toEqual(['passada', '', 'prazo']);
+    expect(f({ status: 'EXECUTADO', prazo: '2026-12-28' }, '2026-12-01')).toBe('');
+  });
   it('redistribui sem passar do prazo, do mês, de fim de semana e do Natal', () => {
     const p = m.prog.planejar(dez, m.prog.opcoesPadrao());
     expect(p.ok).toBe(true);

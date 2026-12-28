@@ -186,11 +186,16 @@ Campos: Superintendência, Setor, REGIAO, TIPO_DEFEITO, RECURSO, RECURSO_EXECUTO
 
 ### Agendamento no calendário
 - **Só pendente com prazo no mês atual pode ser programada** (`podeProgramar`), inclusive no painel lateral. As demais são recusadas ao arrastar e, no formulário, ficam com a data programada travada; os outros campos continuam editáveis. Marcar como executada é livre.
-- O botão **+** e "Agendar neste dia" só existem nos dias do mês atual.
+- **Uma pendente só pode ir de hoje até o próprio prazo** (`foraDaJanela`); com o prazo já vencido, até o fim do mês. Vale ao arrastar (calendário e mapa) e no formulário. No formulário, só é conferido quando muda a data programada, o prazo ou o status: uma programação antiga não impede editar os outros campos.
+- O botão **+** e "Agendar neste dia" só existem de hoje ao fim do mês atual.
 - Programações antigas de OS com outro prazo não são apagadas.
 - Arrastar uma pendente grava `prog`; arrastar uma executada grava `exec` (`OrdensController.reagendar`).
-- `passaDoMes` bloqueia, ao arrastar e no formulário, OS pendente com prazo no mês atual indo para depois do último dia do mês.
+- O formulário não salva uma OS que outra pessoa excluiu enquanto ele estava aberto.
 - "Executada" pelo botão rápido grava como execução a data programada, se já passou, ou hoje.
+
+### CSV exportado
+- Texto começado por `=`, `+`, `-` ou `@` sai com um apóstrofo na frente, para o Excel não executar como fórmula; a importação tira o apóstrofo. Número com sinal não muda.
+- Linha marcada com `TESTE:` em `OBSERVACAO_PAINEL` volta a ser uma linha comum da planilha ao ser reimportada.
 
 ### Redistribuir mês (`planejar`)
 1. Entram as OS **filtradas, pendentes e com prazo no mês atual**, dentro do período selecionado. Se o período não inclui o mês atual, os botões ficam desativados.

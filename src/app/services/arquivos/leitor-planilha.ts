@@ -18,6 +18,8 @@ function clean(v: unknown): string {
   s = s.split(/\s+/).join(' ');
   return /^\d+\.0$/.test(s) ? s.slice(0, -2) : s;
 }
+/** Tira o apóstrofo que gerarCsv põe na frente de texto que o Excel leria como fórmula. */
+const semGuarda = (s: string) => s.replace(/^'(?=[=+\-@])/, '');
 function toDate(v: unknown): string {
   const s = clean(v);
   let m = s.match(/^(\d{4}-\d{2}-\d{2})/);
@@ -198,12 +200,13 @@ export async function lerPlanilha(file: File, progress: Progresso = () => {}): P
     for (const [f, c, i] of map) {
       let v = f === 'prazo' ? toDate(pega(r, i)) : clean(pega(r, i));
       if (!zip && NUMS.has(c) && v.includes(',')) v = v.replace(/\./g, '').replace(',', '.'); // 1.234,5 -> 1234.5
-      o[f] = v;
+      o[f] = zip ? v : semGuarda(v);
     }
     o.status = o.status.toUpperCase() || 'PENDENTE';
     o.prog = toDate(r[iExec]);
-    o.obs = iObs < 0 ? '' : clean(r[iObs]);
-    if (iObs >= 0) o.painel = '1';
+    o.obs = iObs < 0 ? '' : zip ? clean(r[iObs]) : semGuarda(clean(r[iObs]));
+    // linha marcada pelo modo de teste volta a ser uma linha comum da planilha
+    if (iObs >= 0 && !o.obs.startsWith('TESTE:')) o.painel = '1';
     rows.push(semTeste(o));
   }
   if (!rows.length) throw new Error('O arquivo não tem nenhuma ordem de serviço.');

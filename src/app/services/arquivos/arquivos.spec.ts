@@ -21,6 +21,17 @@ describe('arquivos', () => {
     expect(t.dic[t.cols['status'][0]]).toBe('EXECUTADO');
     expect(linhasDaBase(t)).toEqual(linhasDaBase(base)); // o modo de teste não altera a linha guardada
   });
+  it('CSV exportado no modo de teste volta a ser como veio da planilha', async () => {
+    const obs = 'TESTE: status PENDENTE alterado para EXECUTADO (linha já tinha DATA_EXEC)';
+    const p = await lerPlanilha(new File([gerarCsv([...CAB, 'OBSERVACAO_PAINEL'], [[...LINHA.slice(0, 8), 'EXECUTADO', obs]])], 'x.csv'));
+    const info = { geradoEm: '', fonte: 'x' }, t = montarBase(p.rows, true, info);
+    expect([p.rows[0]['status'], t.dic[t.cols['status'][0]]]).toEqual(['PENDENTE', 'EXECUTADO']);
+  });
+  it('CSV não leva fórmula para o Excel e o texto volta igual', async () => {
+    const b = gerarCsv([...CAB, 'OBSERVACAO_PAINEL'], [[...LINHA, '=1+1'], [...LINHA, '-12,5']]);
+    expect(await b.text()).toContain(`"'=1+1"`);
+    expect((await lerPlanilha(new File([b], 'x.csv'))).rows.map((r) => r['obs'])).toEqual(['=1+1', '-12,5']);
+  });
   it('recusa arquivo sem as colunas obrigatórias', async () => {
     await expect(lerPlanilha(new File([gerarCsv(['A'], [['1']])], 'x.csv'))).rejects.toThrow(/Colunas obrigatórias/);
   });
