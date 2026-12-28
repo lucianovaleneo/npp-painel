@@ -1,0 +1,57 @@
+<section class="view is-active">
+  <div class="orders-toolbar">
+    <div class="orders-toolbar__left">
+      <div class="segmented" #abas>
+        <span class="segmented__pill" [style.width.px]="marca().w" [style.transform]="'translateX(' + marca().x + 'px)'"></span>
+        @for (a of nomes; track a[0]) {<button class="segmented__btn" [class.is-active]="c.aba() === a[0]" [attr.aria-current]="c.aba() === a[0] ? 'true' : null" (click)="painel.ir('ordens', a[0])">{{ a[1] }} <span class="count">{{ c.contagem()[a[0]] | n }}</span></button>}
+      </div>
+      @if (c.periodo(); as p) {<span class="range-chip"><svg icone="calendar"></svg><span>{{ p }}</span><button aria-label="Remover filtro de período" (click)="c.tirarPeriodo()">✕</button></span>}
+    </div>
+    <div class="orders-toolbar__right">
+      <button class="btn btn--ghost" (click)="exportacao.exportar()"><svg icone="download"></svg>Exportar</button>
+      <button class="btn btn--primary" data-action="nova" (click)="acoes.nova()"><svg icone="plus"></svg>Nova OS</button>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-wrap" #rolagem>
+      <table class="table">
+        <thead><tr>
+          @for (k of colunas; track k[0]) {
+            <th data-sort [class.num]="k[0] === 'qtd'" [class.is-sorted]="c.ordenacao().chave === k[0]" [class.is-desc]="c.ordenacao().chave === k[0] && c.ordenacao().dir < 0" [attr.aria-sort]="c.ordenacao().chave === k[0] ? (c.ordenacao().dir < 0 ? 'descending' : 'ascending') : null" (click)="c.ordenarPor(k[0])">{{ k[1] }}<span class="arrow">▲</span></th>
+          }
+          <th class="col-actions"><span class="sr-only">Ações</span></th>
+        </tr></thead>
+        <tbody>
+          @for (r of c.visiveis(); track r.id) {
+            <tr (click)="acoes.abrir(r.id)">
+              <td><span class="os-num mono">{{ r.os }}</span>@if (r.user || r.edited) {&ngsp;<span class="tag tag--user">{{ r.user ? 'nova' : 'editada' }}</span>}<span class="sub mono">{{ local(r) }}</span></td>
+              <td>{{ r.regiao }}<span class="sub mono">{{ r.alim }}</span></td>
+              <td class="col-desc" [title]="r.desc">{{ r.tipo || '—' }}<span class="sub">{{ r.desc }}</span></td>
+              <td>{{ r.prioridade || '—' }}<span class="sub">{{ r.plano }}</span></td>
+              <td>{{ r.recurso || '—' }} <app-executor [valor]="r.executor" /><span class="sub mono">{{ r.turma || r.classificacao }}</span></td>
+              <td class="num">{{ r.qtd | q }}<span class="sub">{{ r.hh | q }}{{ r.hh ? ' h' : '' }}</span></td>
+              <td>{{ dia(r) | data }}@if (feita(r)) {<span class="sub">execução</span>}</td>
+              <td [class.is-late-date]="vencida(r)">{{ r.prazo | data }}</td>
+              <td><app-situacao [ordem]="r" /></td>
+              <td class="col-actions">
+                @if (!feita(r)) {<button class="icon-btn icon-btn--done" data-act="done" title="Marcar como executada" aria-label="Marcar como executada" (click)="$event.stopPropagation(); acoes.concluir(r.id)"><svg icone="check"></svg></button>}
+                <button class="icon-btn" title="Editar" aria-label="Editar" (click)="$event.stopPropagation(); acoes.abrir(r.id)"><svg icone="edit"></svg></button>
+              </td>
+            </tr>
+          } @empty {<tr><td colspan="10"><app-vazio titulo="Nenhuma ordem encontrada" texto="Ajuste os filtros ou a busca." /></td></tr>}
+        </tbody>
+      </table>
+    </div>
+    <div class="pager">
+      <span>Mostrando <b>{{ c.faixa().de | n }}–{{ c.faixa().ate | n }}</b> de <b>{{ c.faixa().total | n }}</b> ordens</span>
+      <div class="pager__btns">
+        <button class="pager__page" [disabled]="c.pagina() === 1" aria-label="Anterior" (click)="irPara(c.pagina() - 1)">‹</button>
+        @for (p of c.janela(); track $index) {
+          @if (p) {<button class="pager__page" [class.is-active]="p === c.pagina()" (click)="irPara(p)">{{ p }}</button>} @else {<span>…</span>}
+        }
+        <button class="pager__page" [disabled]="c.pagina() === c.paginas()" aria-label="Próxima" (click)="irPara(c.pagina() + 1)">›</button>
+      </div>
+    </div>
+  </div>
+</section>

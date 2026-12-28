@@ -1,0 +1,54 @@
+<section class="view is-active" id="view-equipes">
+  <div class="period">
+    <div class="period__label"><svg icone="calendar"></svg><span>Período de <b>execução</b></span></div>
+    <div class="period__chips" role="group" aria-label="Período do ranking">
+      @for (a of atalhos; track a[0]) {<button class="period__chip" [class.is-active]="c.periodo().atalho === a[0]" [attr.aria-pressed]="c.periodo().atalho === a[0]" (click)="c.usarAtalho(a[0])">{{ a[1] }}</button>}
+    </div>
+    <div class="team-step">
+      <button class="btn btn--ghost btn--icon btn--sm" aria-label="Período anterior" (click)="c.mover(-1)"><svg icone="chevL"></svg></button>
+      <button class="btn btn--ghost btn--icon btn--sm" aria-label="Próximo período" (click)="c.mover(1)"><svg icone="chevR"></svg></button>
+    </div>
+    <div class="period__range">
+      <label><span>De</span><input #de type="date" aria-label="Executadas a partir de" [value]="c.periodo().de" (change)="de.value && c.usarDatas({ de: de.value })"></label>
+      <svg icone="chevR"></svg>
+      <label><span>Até</span><input #ate type="date" aria-label="Executadas até" [value]="c.periodo().ate" (change)="ate.value && c.usarDatas({ ate: ate.value })"></label>
+    </div>
+    <span class="period__info">{{ c.nomePeriodo() }}</span>
+  </div>
+  <div class="orders-toolbar">
+    <div class="orders-toolbar__left"><span class="filters__label">Classificar por</span><app-escolha id="teamMetric" [opcoes]="metricas" [(valor)]="c.metrica" rotulo="Critério do ranking" /></div>
+    <div class="orders-toolbar__right"><button class="btn btn--ghost" (click)="exportacao.exportarEquipes('xlsx')"><svg icone="download"></svg>Exportar ranking (XLSX)</button></div>
+  </div>
+  <div class="kpis kpis--5">
+    @for (k of c.kpis(); track k.rotulo) {<div class="kpi {{ k.classe }}"><div class="kpi__icon"><svg [icone]="k.icone"></svg></div><div class="kpi__label">{{ k.rotulo }}</div><div class="kpi__value">{{ k.valor }}</div><div class="kpi__foot">{{ k.nota }}</div></div>}
+  </div>
+  @let m = c.metrica();
+  <div class="podium">
+    @for (g of c.ranking().slice(0, 3); track g.turma; let i = $index) {
+      <button type="button" class="podium__card podium__card--{{ i + 1 }}" (click)="c.abrir(g.turma)">
+        <span class="podium__pos">{{ i + 1 }}º</span>
+        <span class="podium__main"><strong>{{ g.turma }}</strong><small>{{ g.regiao }}</small></span>
+        <span class="podium__val"><b>{{ valor(m, g[m]) }}</b><small>{{ nome[m][0] }}</small></span>
+        <span class="podium__foot">@for (k of outras(m); track k) {<span>{{ valor(k, g[k]) }}{{ k === 'h' ? ' de HH' : ' ' + nome[k][1] }}</span>}<span>{{ g.dias.size | n }} {{ g.dias.size === 1 ? 'dia' : 'dias' }}</span></span>
+      </button>
+    }
+  </div>
+  <div class="table-card"><div class="table-wrap">
+    <table class="table table--team">
+      <thead><tr><th class="num">Posição</th><th>Turma</th><th>{{ nome[m][0] }}</th><th class="num">OS</th><th class="num">Serviços</th><th class="num">HH</th><th>Escala</th><th class="num" title="Hora extra pela regra da planilha">HE</th><th class="num">Dias com execução</th><th class="num">OS por dia</th><th class="num">Alimentadores</th></tr></thead>
+      <tbody>
+        @for (g of c.ranking(); track g.turma; let i = $index) {
+          <tr tabindex="0" [style.animation-delay.ms]="menor(i, 25) * 18" (click)="c.abrir(g.turma)" (keydown.enter)="c.abrir(g.turma)">
+            <td class="num"><span class="team-pos" [class.is-top]="i < 3">{{ i + 1 }}º</span></td>
+            <td><strong>{{ g.turma }}</strong><span class="sub">{{ g.regiao }}{{ g.regs.size > 1 ? ' +' + (g.regs.size - 1) : '' }}</span></td>
+            <td class="team-bar"><i [style.width.%]="maior(1, (g[m] / c.maior()) * 100)"></i></td>
+            <td class="num">{{ g.n | n }}</td><td class="num">{{ g.q | q }}</td><td class="num">{{ g.h | h }}</td>
+            <td>{{ g.escala || '—' }}</td><td class="num">{{ he(g.he) }}</td>
+            <td class="num">{{ g.dias.size | n }}</td><td class="num">{{ g.n / g.dias.size | q }}</td><td class="num">{{ g.alims.size | n }}</td>
+          </tr>
+        } @empty {<tr><td colspan="11"><app-vazio titulo="Nenhuma execução neste período" texto="Escolha outro período ou ajuste os filtros." /></td></tr>}
+      </tbody>
+    </table>
+  </div></div>
+  <p class="cal-hint"><svg icone="info"></svg><span>{{ c.nota() }}</span></p>
+</section>

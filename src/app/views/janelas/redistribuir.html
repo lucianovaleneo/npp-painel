@@ -1,0 +1,37 @@
+<app-janela [j]="j()" icone="shuffle" classe="modal__box--redist" [titulo]="c.titulo" [sub]="c.sub">
+  <div class="redist__opts">
+    <div class="field"><label for="rdInicio">A partir de</label><input #ini type="date" id="rdInicio" [value]="c.plano().inicio" [min]="c.hoje" [max]="c.fim" (change)="c.mudar('inicio', ini.value || c.hoje)"></div>
+    <div class="field"><label>Dias</label><app-escolha [opcoes]="dias" [valor]="c.op().dias" (valorChange)="c.mudar('dias', $event!)" rotulo="Dias" /></div>
+    <div class="field"><label>Equilibrar por</label><app-escolha [opcoes]="pesos" [valor]="c.op().peso" (valorChange)="c.mudar('peso', $event!)" rotulo="Equilibrar por" /></div>
+    <div class="field"><label>Quais OS</label><app-escolha [opcoes]="escopos" [valor]="c.op().escopo" (valorChange)="c.mudar('escopo', $event!)" rotulo="Quais OS" /></div>
+    <div class="field"><label>Agrupar por alimentador</label><app-escolha [opcoes]="agrupar" [valor]="c.op().agrupar" (valorChange)="c.mudar('agrupar', $event!)" rotulo="Agrupar por alimentador" /></div>
+    <div class="field"><label>Feriados nacionais</label><app-escolha [opcoes]="feriados" [valor]="c.op().feriados" (valorChange)="c.mudar('feriados', $event!)" rotulo="Feriados nacionais" /></div>
+  </div>
+  @let p = c.plano();
+  <div class="redist__summary">
+    <div><b>{{ p.pendentes.length | n }}</b><span>pendentes com prazo no mês</span></div>
+    <div><b>{{ p.itens.length | n }}</b><span>serão programadas</span></div>
+    <div><b>{{ p.mantidas.length | n }}</b><span>mantidas como estão</span></div>
+    <div><b>{{ p.diasOk.length | n }}</b><span>dias disponíveis</span></div>
+    <div title="Alimentadores que precisaram ocupar mais de um dia"><b>{{ p.alimentadores | n }}</b><span>alimentadores · {{ p.alimentadores - p.divididos | n }} em um único dia@if (p.divididos) {, {{ p.divididos | n }} divididos}</span></div>
+    <div><b>{{ c.peso(c.media()) }}</b><span>média por dia {{ c.unidade() }}</span></div>
+    <div [class.is-ok]="p.ok" [class.is-bad]="!p.ok"><b>{{ p.ok ? '✓' : '!' }}</b><span>{{ p.ok ? 'nenhuma passa do prazo/mês' : 'verifique o prazo' }}</span></div>
+  </div>
+  <div class="redist__chart">
+    @for (d of c.grafico(); track d.k) {
+      <div class="rd-day" [class.is-off]="d.off" [title]="d.titulo">
+        <span class="rd-day__v">{{ d.valor }}</span>
+        <div class="rd-day__bar"><i class="rd-day__new" [style.height.%]="d.novo"></i><i class="rd-day__fix" [style.height.%]="d.fixo"></i></div>
+        <span class="rd-day__d">{{ d.dia }}</span><span class="rd-day__a" title="alimentadores no dia">{{ d.alims ? d.alims + ' al.' : '' }}</span><span class="rd-day__w">{{ d.semana }}</span>
+      </div>
+    }
+  </div>
+  <p class="redist__note"><svg icone="info"></svg><span>
+    @if (c.filtros().length) {Somente as OS filtradas serão redistribuídas — <app-filtros-ativos [filtros]="c.filtros()" />} @else {Nenhum filtro ativo: todas as OS pendentes com prazo no mês entram na redistribuição.}
+    OS já programadas dentro da janela entram como carga fixa (cinza).</span></p>
+  <ng-container ngProjectAs="[rodape]">
+    <span class="spacer"></span>
+    <button type="button" class="btn btn--ghost" (click)="fechar()">Cancelar</button>
+    <button type="button" class="btn btn--primary" [disabled]="!p.itens.length || !p.ok" (click)="fecharSe(c.aplicar())"><svg icone="check"></svg><span>@if (p.itens.length) {Aplicar em {{ p.itens.length | n }} OS} @else {Nada para redistribuir}</span></button>
+  </ng-container>
+</app-janela>

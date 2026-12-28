@@ -1,0 +1,42 @@
+<section class="view is-active">
+  <app-kpis class="kpis--4" [kpis]="c.kpis()" />
+  <div class="orders-toolbar">
+    <div class="orders-toolbar__left"><span class="filters__label">Ordenar</span><app-escolha [opcoes]="ordens" [(valor)]="c.ordem" rotulo="Ordenar serviços" /></div>
+    <div class="orders-toolbar__right"><span class="tag">{{ c.todos().length | n }} serviços</span><button class="btn btn--ghost" (click)="exportacao.exportar()"><svg icone="download"></svg>Exportar serviços</button></div>
+  </div>
+  <div class="table-card">
+    <div class="table-wrap">
+      <table class="table table--serv">
+        <thead><tr><th>Serviço</th><th>Tipo</th><th>Ordens <span class="muted">(exec. × pend.)</span></th><th class="num">OS distintas</th><th class="num">Qtd. pendente</th><th class="num">HH pendente</th><th>Criticidade (pend.)</th><th class="num">% exec.</th><th class="col-actions"><span class="sr-only">Ações</span></th></tr></thead>
+        <tbody>
+          @for (g of c.visiveis(); track g.serv; let i = $index) {
+            <tr [style.animation-delay.ms]="menor(i, 25) * 18" (click)="c.abrir(g.serv)">
+              <td class="sv-name" [title]="g.serv"><span class="sv-path">{{ caminho(g.serv) }}</span><strong>{{ folha(g.serv) }}</strong></td>
+              <td><span class="tag">{{ g.tipo }}</span></td>
+              <td class="sv-bar-cell">
+                <div class="sv-bar" [style.width.%]="maior(8, (g.n / c.maior()) * 100)">
+                  @if (g.e) {<span class="hbars__seg hbars__seg--exec" [style.flex]="g.e"></span>}
+                  @if (g.p) {<span class="hbars__seg hbars__seg--pend" [style.flex]="g.p"></span>}
+                </div>
+                <span class="sub"><b>{{ g.e | n }}</b> exec. · <b>{{ g.p | n }}</b> pend.@if (g.late) {&ngsp;· <span class="is-late-date">{{ g.late | n }} atras.</span>}</span>
+              </td>
+              <td class="num">{{ g.nOS | n }}</td>
+              <td class="num">{{ g.qP | q }}<span class="sub">exec. {{ g.qE | q }}</span></td>
+              <td class="num">{{ g.hP | q }} h<span class="sub">exec. {{ g.hE | q }} h</span></td>
+              <td class="sv-crit">
+                @if (g.crit.ALTA) {<span class="crit crit--alta" title="Pendentes criticidade alta">Alta {{ g.crit.ALTA | n }}</span>}
+                @if (g.crit['MÉDIA']) {<span class="crit crit--media" title="Pendentes criticidade média">Média {{ g.crit['MÉDIA'] | n }}</span>}
+                @if (g.crit.BAIXA) {<span class="crit crit--baixa" title="Pendentes criticidade baixa">Baixa {{ g.crit.BAIXA | n }}</span>}
+                @if (!g.crit.ALTA && !g.crit['MÉDIA'] && !g.crit.BAIXA) {<span class="muted">—</span>}
+              </td>
+              <td class="num"><span class="pct" [style.--p]="pct(g.pct)">{{ pct(g.pct) }}%</span></td>
+              <td class="col-actions"><button class="icon-btn" title="Ver ordens deste serviço" aria-label="Ver ordens deste serviço"><svg icone="chevR"></svg></button></td>
+            </tr>
+          } @empty {<tr><td colspan="9"><app-vazio titulo="Nenhum serviço encontrado" texto="Ajuste os filtros, a busca ou o período." /></td></tr>}
+        </tbody>
+      </table>
+    </div>
+    <div class="pager">@if (c.restam()) {<button class="btn btn--ghost btn--sm" (click)="c.mostrarMais()">Mostrar mais {{ c.proximos() | n }} ({{ c.restam() | n }} restantes)</button>}</div>
+  </div>
+  <p class="cal-hint"><svg icone="info"></svg>O serviço vem da coluna DEFEITO sem a criticidade e a quantidade (ex.: "ÁRVORE › PODA MT"). A quantidade (QTD) é somada só dentro de cada serviço, porque as unidades variam (árvores, m², vãos…).</p>
+</section>

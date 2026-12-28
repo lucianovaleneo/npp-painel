@@ -1,0 +1,37 @@
+{
+  "name": "painel-os",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Painel de acompanhamento e gestão de Ordens de Serviço (Angular + Firebase)",
+  "scripts": {
+    "start": "ng serve",
+    "build": "ng build",
+    "test": "ng test --watch=false",
+    "emulador": "firebase emulators:start --only auth,firestore --project demo-npp",
+    "publicar": "ng build && firebase deploy --only hosting,firestore",
+    "installations": "node scripts/firebase.mjs installations ../instalacoes.json",
+    "coordenadas": "python3 scripts/extrair_coordenadas.py ../backlog_manut.xlsx",
+    "dados": "python3 scripts/extrair_dados.py ../backlog_manut.xlsx",
+    "dados:teste": "python3 scripts/extrair_dados.py ../backlog_manut.xlsx --pendente-com-data-executada"
+  },
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "firebase": "^13.5.1",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.2",
+    "@angular/cli": "^22.3.2",
+    "@angular/compiler-cli": "^22.3.0",
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.0.0",
+    "typescript": "~6.0.2",
+    "vitest": "^5.0.0"
+  }
+}

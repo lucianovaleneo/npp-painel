@@ -1,0 +1,108 @@
+<section class="view is-active">
+  <div class="hero">
+    <svg class="hero__waves" viewBox="0 0 800 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120 C150 60 250 180 400 110 S650 40 800 100" /><path d="M0 150 C120 110 280 200 420 140 S680 80 800 140" /></svg>
+    <div style="position: relative">
+      <div class="hero__top">
+        <span class="hero__eyebrow"><i></i>Atualizado {{ c.hoje }}</span>
+        <div class="measure" role="group" aria-label="Contar por">
+          <span>Contar por</span>
+          <button [class.is-active]="c.medida() === 'os'" [attr.aria-pressed]="c.medida() === 'os'" (click)="c.medida.set('os')">Ordens (OS)</button>
+          <button [class.is-active]="c.medida() === 'serv'" [attr.aria-pressed]="c.medida() === 'serv'" (click)="c.medida.set('serv')">Serviços (QTD)</button>
+        </div>
+      </div>
+      <h2>{{ c.titulo() }}</h2>
+      <p>{{ c.texto() }}</p>
+    </div>
+    <div class="hero__ring">
+      <div class="ring">
+        <svg viewBox="0 0 160 160" aria-hidden="true">
+          <defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C3E08E" /><stop offset="1" stop-color="#FFFFFF" /></linearGradient></defs>
+          <circle class="ring__track" cx="80" cy="80" r="66" /><circle class="ring__bar" cx="80" cy="80" r="66" stroke-dasharray="414.69" [style.stroke-dashoffset]="arco(c.pct())" />
+        </svg>
+        <div class="ring__center"><strong>{{ c.pct() | q }}%</strong><small>executado</small></div>
+      </div>
+      <div class="hero__legend">
+        <div><i style="background: #C3E08E"></i><span><b>{{ c.v(c.ind().exec) }}</b><small>{{ c.un().exec }}</small></span></div>
+        <div><i style="background: rgba(255, 255, 255, .25)"></i><span><b>{{ c.v(c.ind().pend) }}</b><small>{{ c.un().pend }}</small></span></div>
+      </div>
+      @if (c.meta(); as m) {
+        <div class="hero__meta" [class.is-ok]="m.ok" [title]="m.explicacao">
+          <div class="ring ring--meta">
+            <svg viewBox="0 0 160 160" aria-hidden="true">
+              <defs><linearGradient id="metaGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFD36B" /><stop offset="1" stop-color="#FFFFFF" /></linearGradient></defs>
+              <circle class="ring__track" cx="80" cy="80" r="66" /><circle class="ring__bar" cx="80" cy="80" r="66" stroke-dasharray="414.69" [style.stroke-dashoffset]="arco(m.arco)" />
+            </svg>
+            <div class="ring__center"><strong>{{ m.rotulo }}</strong><small>da meta</small></div>
+          </div>
+          <div class="hero__legend">
+            <div><i style="background: #FFD36B"></i><span><b>{{ m.valor }}</b><small>{{ m.texto }}</small></span></div>
+            <div><i style="background: #C3E08E"></i><span><b>{{ c.v(c.ind().exec) }}</b><small>{{ c.un().exec }}</small></span></div>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <app-kpis [kpis]="c.kpis()" [clicavel]="true" (abrir)="c.abrirKpi($event)" />
+
+  <div class="dash-grid">
+    <article class="card span-7">
+      <div class="card__head">
+        <div><h3 class="card__title">{{ c.tituloGrupo() }}</h3><p class="card__sub">{{ c.notaGrupo() }}</p></div>
+        <div class="legend"><span><i style="background: #00843D"></i>{{ c.un().exec }}</span><span><i style="background: #E0A21A"></i>{{ c.un().pend }}</span></div>
+      </div>
+      <app-escolha [opcoes]="grupos" [(valor)]="c.grupo" rotulo="Agrupar por" />
+      <div class="hbars">
+        @for (g of c.ind().grupos; track g.nome; let i = $index) {
+          <div class="hbars__row" tabindex="0" role="button" (mousemove)="dica.mostrar(c.dicaDoGrupo(g, $event.clientX, $event.clientY))" (mouseleave)="dica.esconder()" (click)="dica.esconder(); c.filtrarGrupo(g.nome)" (keydown.enter)="c.filtrarGrupo(g.nome)">
+            <span class="hbars__name" [title]="g.nome">{{ g.nome }}</span>
+            <div class="hbars__track" [style.width.%]="(g.total / c.maiorGrupo()) * 100">
+              @if (g.exec) {<span class="hbars__seg hbars__seg--exec" [style.flex]="g.exec" [style.animation-delay.ms]="i * 50"></span>}
+              @if (g.pend) {<span class="hbars__seg hbars__seg--pend" [style.flex]="g.pend" [style.animation-delay.ms]="i * 50 + 120"></span>}
+            </div>
+            <span class="hbars__val">{{ c.v(g.total) }}</span>
+          </div>
+        } @empty {<app-vazio titulo="Sem dados para os filtros" />}
+      </div>
+    </article>
+
+    <article class="card span-5">
+      <div class="card__head">
+        <div>
+          <h3 class="card__title">{{ c.ind().agendaVencida ? 'Programações vencidas' : 'Próximos agendamentos' }}</h3>
+          <p class="card__sub">{{ c.ind().agendaVencida ? 'Nenhuma pendente programada a partir de hoje — datas recentes ainda não executadas' : 'Pendentes programadas a partir de hoje' }}</p>
+        </div>
+        <button class="btn btn--soft btn--sm" (click)="c.abrirCalendario()"><svg icone="calendar"></svg>Calendário</button>
+      </div>
+      <div class="agenda" [class.is-overdue]="c.ind().agendaVencida">
+        @for (a of c.ind().agenda; track a.dia) {
+          <div class="agenda__item" tabindex="0" role="button" (click)="c.abrirDia(a.dia)" (keydown.enter)="c.abrirDia(a.dia)">
+            <div class="agenda__date"><b>{{ a.dia.slice(8) }}</b><small>{{ mes(a.dia) }}</small></div>
+            <div class="agenda__main"><strong>{{ semana(a.dia) }}</strong><small>{{ a.tipos }} · {{ a.regioes }} {{ a.regioes > 1 ? 'regiões' : 'região' }}</small></div>
+            <span class="agenda__count">{{ c.v(a.n) }}</span>
+          </div>
+        } @empty {<app-vazio titulo="Nenhuma ordem programada" texto="Use o calendário para agendar novas ordens." />}
+      </div>
+    </article>
+
+    <article class="card span-8">
+      <div class="card__head">
+        <div><h3 class="card__title">{{ c.tituloTendencia() }}</h3><p class="card__sub">Últimos 45 dias · ordens com prazo no período</p></div>
+        <span class="tag">{{ c.totalTendencia() }}</span>
+      </div>
+      <app-tendencia [dias]="c.tendencia()" />
+    </article>
+
+    <article class="card span-4">
+      <div class="card__head"><div><h3 class="card__title">Pendentes por tipo de defeito</h3><p class="card__sub">TIPO_DEFEITO — clique para filtrar</p></div></div>
+      <div class="tbars">
+        @for (t of c.ind().tipos; track t[0]; let i = $index) {
+          <div class="tbars__row" tabindex="0" role="button" [title]="'Filtrar por ' + t[0]" style="cursor: pointer" (click)="c.filtrarTipo(t[0])" (keydown.enter)="c.filtrarTipo(t[0])">
+            <div class="tbars__top"><span>{{ t[0] }}</span><b>{{ c.v(t[1]) }}</b></div>
+            <div class="tbars__track"><div class="tbars__fill" [style.width.%]="(t[1] / c.maiorTipo()) * 100" [style.animation-delay.ms]="i * 70"></div></div>
+          </div>
+        } @empty {<app-vazio titulo="Nenhuma pendência" texto="Tudo executado por aqui." />}
+      </div>
+    </article>
+  </div>
+</section>

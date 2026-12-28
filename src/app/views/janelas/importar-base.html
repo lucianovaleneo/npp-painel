@@ -1,0 +1,25 @@
+<app-janela [j]="j()" icone="upload" classe="modal__box--base" [titulo]="c.titulo()" [sub]="j().dados.name" [semFechar]="true" [semRodape]="c.etapa() === 'lendo'">
+  @switch (c.etapa()) {
+    @case ('lendo') {<div class="base-load"><span></span></div><p class="reset__info" aria-live="polite">{{ c.mensagem() }}</p>}
+    @case ('erro') {<p class="reset__info" role="alert">{{ c.mensagem() }}</p><p class="redist__note"><svg icone="info"></svg><span>Os dados anteriores continuam no painel.</span></p>}
+    @case ('pronto') {
+      @if (c.resultado(); as r) {
+        @if (c.ocupado()) {<div class="base-load"><span></span></div>}
+        <div class="redist__summary base-sum">
+          <div><b>{{ r.total | n }}</b><span>OS em {{ c.mes }}</span></div><div><b>{{ r.exec | n }}</b><span>executadas</span></div>
+          <div><b>{{ r.total - r.exec | n }}</b><span>pendentes</span></div><div><b>{{ r.fora | n }}</b><span>de outros meses, não usadas</span></div>
+        </div>
+        <p class="reset__info">{{ r.texto }}</p>
+        @for (a of r.avisos; track a) {<p class="base-warn"><svg icone="alert"></svg><span>{{ a }}</span></p>}
+        @if (r.nTeste) {<label class="base-teste"><input #ck type="checkbox" [checked]="r.teste" [disabled]="c.ocupado()" (change)="c.usarTeste(ck.checked)"><span><b>Modo teste:</b> contar como executadas as pendentes que têm DATA_EXEC ({{ r.nTeste | n }} na base; vale para todos os meses)</span></label>}
+      }
+    }
+  }
+  <ng-container ngProjectAs="[rodape]">
+    <span class="spacer"></span>
+    @if (c.etapa() === 'pronto') {
+      <button type="button" class="btn btn--ghost" [disabled]="c.ocupado()" (click)="fecharSe(c.voltar())"><svg icone="undo"></svg>Voltar ao que era antes</button>
+      <button type="button" class="btn btn--primary" [disabled]="c.ocupado()" (click)="fechar()"><svg icone="check"></svg>Concluir</button>
+    } @else {<button type="button" class="btn btn--primary" (click)="fechar()">Entendi</button>}
+  </ng-container>
+</app-janela>

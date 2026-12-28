@@ -1,0 +1,41 @@
+@if (c.g(); as g) {
+<app-janela [j]="j()" icone="trophy" classe="modal__box--team" [titulo]="'Turma ' + g.turma" [sub]="c.sub()">
+  <div class="redist__summary team-sum">
+    <div><b>{{ g.n | n }}</b><span>OS executadas</span></div><div><b>{{ g.q | q }}</b><span>serviços (QTD)</span></div><div><b>{{ g.h | h }}</b><span>de HH</span></div>
+    <div><b>{{ g.dias.size | n }}</b><span>dias com execução</span></div><div><b>{{ g.n / g.dias.size | q }}</b><span>OS por dia</span></div><div><b>{{ g.alims.size | n }}</b><span>alimentadores</span></div>
+    <div><b>{{ g.escala || 'Sem escala' }}</b><span>escala da turma</span></div><div><b>{{ he(g.he) }}</b><span>de hora extra (HE)</span></div>
+  </div>
+  <p class="redist__note"><svg icone="info"></svg><span>{{ c.he() }}</span></p>
+
+  <h4 class="team-h">{{ c.nomeMetrica() }} por {{ c.evolucao().modo }}</h4>
+  <div class="redist__chart team-chart">
+    @for (d of c.evolucao().colunas; track $index) {<div class="rd-day" [title]="d.titulo"><span class="rd-day__v">{{ d.valor }}</span><div class="rd-day__bar"><i class="rd-day__new" [style.height.%]="d.altura"></i></div><span class="rd-day__d">{{ d.rotulo }}</span></div>}
+  </div>
+
+  <h4 class="team-h">Semana, mês, trimestre e ano <small>com base em {{ c.referencia() | data }}</small></h4>
+  <div class="table-wrap"><table class="table table--mini">
+    <thead><tr><th>Período</th><th>Datas</th><th class="num">OS</th><th class="num">Serviços</th><th class="num">HH</th><th class="num">HE</th><th class="num">Posição</th></tr></thead>
+    <tbody>@for (p of c.periodos(); track p.nome) {<tr><td><strong>{{ p.nome }}</strong></td><td>{{ p.de | data }} a {{ p.ate | data }}</td><td class="num">{{ p.g.n | n }}</td><td class="num">{{ p.g.q | q }}</td><td class="num">{{ p.g.h | h }}</td><td class="num">{{ he(p.g.he) }}</td><td class="num">{{ p.pos }}º de {{ p.total | n }}</td></tr>}</tbody>
+  </table></div>
+
+  <div class="team-blocks">
+    @for (b of c.blocos(); track b.titulo) {
+      <div class="team-block"><h4>{{ b.titulo }}@if (b.total > 8) {&ngsp;<small>8 maiores de {{ b.total | n }}</small>}</h4>
+        @for (l of b.linhas; track l.nome) {<div class="team-line"><div><span [title]="l.nome">{{ l.nome }}</span><b>{{ l.n | n }} OS</b></div><i [style.width.%]="l.largura"></i><small>{{ l.q | q }} serviços · {{ l.h | h }}</small></div>}
+      </div>
+    }
+  </div>
+
+  <h4 class="team-h">OS executadas <small>{{ c.itens().length | n }} no período</small></h4>
+  <div class="table-wrap"><table class="table table--mini">
+    <thead><tr><th>Execução</th><th>OS</th><th>Região</th><th>Alimentador</th><th>Defeito</th><th class="num">Qtd</th><th class="num">HH</th></tr></thead>
+    <tbody>@for (r of c.visiveis(); track r.id) {<tr><td>{{ r.exec | data }}</td><td class="mono">{{ r.os }}</td><td>{{ r.regiao }}</td><td class="mono">{{ r.alim }}</td><td class="col-desc" [title]="r.desc">{{ r.desc || r.tipo }}</td><td class="num">{{ r.qtd | q }}</td><td class="num">{{ r.hh | q }}</td></tr>}</tbody>
+  </table></div>
+  <div class="pager">@if (c.restam(); as n) {<button type="button" class="btn btn--ghost btn--sm" (click)="c.mostrarMais()">Mostrar mais {{ menor(50, n) | n }} de {{ n | n }}</button>}</div>
+
+  <ng-container ngProjectAs="[rodape]">
+    <span class="spacer"></span><button type="button" class="btn btn--ghost" (click)="fechar()">Fechar</button>
+    <button type="button" class="btn btn--primary" (click)="c.exportar()"><svg icone="download"></svg><span>Exportar OS da turma (XLSX)</span></button>
+  </ng-container>
+</app-janela>
+}

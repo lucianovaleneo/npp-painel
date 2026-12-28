@@ -1,0 +1,67 @@
+@use 'variables' as *;
+@use 'mixins' as *;
+
+// ---------------- Mapa ----------------
+.mapa-info { font-size: 13px; color: $ink-700; b { font-variant-numeric: tabular-nums; } }
+.mapa-layout {
+  display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 16px;
+  height: max(560px, calc(100vh - 330px));
+  animation: fadeUp .5s $ease-out both;
+  @include down($bp-md) { grid-template-columns: 1fr; height: auto; }
+}
+.mapa-caixa { @include card(0); position: relative; overflow: hidden; @include down($bp-md) { height: 60vh; } }
+.mapa {
+  position: absolute; inset: 0;
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; &:focus-visible { outline: 3px solid rgba($neo-green, .5); outline-offset: -3px; } }
+  &__zoom {
+    position: absolute; right: 12px; top: 12px; display: grid; overflow: hidden;
+    border-radius: 12px; background: $white; box-shadow: $shadow;
+    button { width: 38px; height: 38px; font-size: 19px; font-weight: 700; color: $ink-700; border-bottom: 1px solid $ink-100; &:last-child { border: 0; } &:hover { background: $neo-mint; color: $neo-green-800; } &:focus-visible { box-shadow: inset 0 0 0 3px rgba($neo-green, .35); outline: none; } }
+  }
+  &__rect { position: absolute; border: 2px solid $neo-blue; background: rgba($neo-blue, .14); border-radius: 4px; pointer-events: none; }
+  &__fonte { position: absolute; right: 0; bottom: 0; padding: 3px 8px; border-top-left-radius: 8px; background: rgba($white, .88); font-size: 11px; color: $ink-700; a { color: $neo-green-800; } }
+}
+.mapa-card {
+  position: absolute; left: 12px; top: 12px; width: min(300px, calc(100% - 80px)); max-height: calc(100% - 24px); overflow: auto; @include scrollbar;
+  padding: 14px; border-radius: $radius; background: $white; box-shadow: $shadow-lg; animation: fadeUp .25s $ease-out both;
+  .modal__close { position: absolute; right: 8px; top: 8px; color: $ink-500; }
+  p { margin: 0; }
+  small { display: block; font-size: 11.5px; color: $ink-500; }
+  &__loc { font-size: 12px; color: $ink-700; padding-right: 34px; }
+  &__aprox { font-size: 11.5px; color: $ink-500; }
+  &__os {
+    margin-top: 10px; padding-top: 10px; border-top: 1px solid $ink-100; cursor: pointer;
+    div { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+    &:hover strong { color: $neo-green-700; }
+    &:focus-visible { @include focus-ring; }
+  }
+}
+
+.mapa-lado { display: flex; flex-direction: column; gap: 14px; min-height: 0; h3 { margin: 0; font-size: 15px; font-weight: 800; color: $ink-900; } }
+.mapa-cal {
+  @include card(14px);
+  &__sem, &__dias { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+  &__sem { margin: 10px 0 4px; font-size: 10.5px; font-weight: 800; color: $ink-500; text-align: center; }
+}
+.mapa-dia {
+  display: flex; flex-direction: column; align-items: center; gap: 1px; min-height: 42px; padding: 4px 0;
+  border: 1px solid $ink-100; border-radius: 9px; background: $surface-alt; transition: background .15s, border-color .15s, transform .15s;
+  b { font-size: 12px; color: $ink-700; }
+  span { display: grid; justify-items: center; pointer-events: none; }
+  i { font-style: normal; font-size: 10px; font-weight: 800; line-height: 1.2; &.is-pend { color: #8A5F00; } &.is-exec { color: $neo-green-700; } }
+  &:hover { border-color: $neo-green; }
+  &:focus-visible { @include focus-ring; }
+  &.is-today { border-color: $neo-green; b { color: $neo-green-700; } }
+  &.is-drop { background: $neo-lime-300; border-color: $neo-green-700; transform: scale(1.08); }
+}
+.mapa-sel {
+  @include card(14px); flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px;
+  @include down($bp-md) { max-height: 60vh; }
+  &__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; p { margin: 2px 0 0; font-size: 12px; color: $ink-500; } }
+  &__lote { padding: 10px; border-radius: 11px; border: 2px dashed $neo-green; background: $neo-mint-50; font-size: 12.5px; font-weight: 700; text-align: center; color: $neo-green-800; cursor: grab; }
+  &__data { display: flex; gap: 8px; input { flex: 1; min-width: 0; height: 34px; padding: 0 10px; border: 1px solid $ink-200; border-radius: 9px; font: inherit; font-size: 13px; } }
+  &__lista { flex: 1; min-height: 0; overflow: auto; @include scrollbar; display: flex; flex-direction: column; gap: 8px; margin: 0 -6px; padding: 2px 6px; }
+  .side-card { flex: none; }
+}
+.map-ghost { position: fixed; left: 0; top: 0; z-index: 900; padding: 8px 12px; border-radius: 10px; background: $neo-green-900; color: $white; font-size: 12.5px; font-weight: 700; box-shadow: $shadow; pointer-events: none; }
+#mapaSit { margin: 0; }

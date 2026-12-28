@@ -1,0 +1,100 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "adjustments",
+      "fieldPath": "itens",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "parts",
+      "fieldPath": "dados",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "installations",
+      "fieldPath": "dados",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "history",
+      "fieldPath": "mudancas",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "workOrders",
+      "fieldPath": "*",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "workOrders",
+      "fieldPath": "month",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "workOrders",
+      "fieldPath": "OS_CORRECAO",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "workOrders",
+      "fieldPath": "REGIAO",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "workOrders",
+      "fieldPath": "ALIMENTADOR",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "workOrders",
+      "fieldPath": "STATUS",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "workOrders",
+      "fieldPath": "PRAZO",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "workOrders",
+      "fieldPath": "DATA_EXEC",
+      "indexes": [
+        {
+          "order": "ASCENDING",
+          "queryScope": "COLLECTION"
+        }
+      ]
+    }
+  ]
+}

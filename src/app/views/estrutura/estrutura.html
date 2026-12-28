@@ -1,0 +1,64 @@
+<div class="app" [class.is-collapsed]="recolhido()" [class.is-mobile-open]="menuAberto()">
+  <aside class="sidebar" aria-label="Navegação principal">
+    <div class="sidebar__brand">
+      <div class="sidebar__logo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z" fill="#fff" /></svg></div>
+      <div class="sidebar__name"><strong>NPP - Núcleo de Produção e Produtividade</strong></div>
+    </div>
+
+    <div class="sidebar__section">Menu</div>
+    <nav class="nav">
+      @for (m of menu; track m.nome) {
+        <button class="nav__item" [class.is-active]="ativo(m)" [attr.aria-current]="ativo(m) ? 'page' : null" (click)="ir(m)">
+          <svg [icone]="m.icone"></svg><span class="nav__label">{{ m.nome }}</span>
+          @if (m.conta) {<span class="nav__badge">{{ painel.contagem()[m.conta] | compacto }}</span>}
+        </button>
+      }
+    </nav>
+
+    <div class="sidebar__section">Ações</div>
+    <nav class="nav">
+      <button class="nav__item" data-action="nova" (click)="nova()"><svg icone="plus"></svg><span class="nav__label">Nova ordem</span></button>
+      <button class="nav__item" (click)="exportacao.exportar()"><svg icone="download"></svg><span class="nav__label">Exportar CSV</span></button>
+      <button class="nav__item" title="Relatório: PRIORIDADE = SEM DIRECIONAMENTO e PLANO_QUALIDADE = SIM" (click)="exportacao.abrirSemDirecionamento()"><svg icone="file"></svg><span class="nav__label">Sem direcionamento</span></button>
+    </nav>
+
+    <div class="sidebar__footer">
+      <small>Fonte de dados</small>
+      <strong id="fonteNome">{{ fonte().nome }}</strong>
+      <small>{{ fonte().data }}</small>
+      <div class="conta">
+        <button type="button" class="conta__btn" (click)="sessao.abrirConta()"><svg icone="user"></svg><span><b>{{ sessao.usuario()?.nome }}</b><small class="conta__st is-{{ sessao.estado() }}" aria-live="polite">{{ estado() }}</small></span></button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="topbar__toggle" aria-label="Recolher menu" (click)="alternarMenu()"><svg icone="menu"></svg></button>
+      <div class="topbar__title"><h1>{{ painel.titulo()[0] }}</h1><p>{{ painel.titulo()[1] }}</p></div>
+      <div class="topbar__actions">
+        <label class="search">
+          <span class="sr-only">Buscar ordens</span><svg icone="search"></svg>
+          <input #busca type="search" placeholder="Buscar OS, alimentador, chave, placa, turma…" autocomplete="off" [value]="painel.filtros().q" (input)="buscar(busca.value)">
+          <kbd>/</kbd>
+        </label>
+        @if (painel.tela() === 'visao-geral') {
+          <button class="btn btn--soft" id="btnZap" title="Gerar relatório por escrito da Visão geral para enviar por WhatsApp" (click)="abrirWhatsApp()"><svg icone="chat"></svg><span>WhatsApp</span></button>
+          @if (admin()) {
+            <button class="btn btn--soft" id="btnBase" title="Selecionar um arquivo XLSX ou CSV: troca só as OS com prazo no mês atual" (click)="arquivo.click()"><svg icone="upload"></svg><span>Atualizar base</span></button>
+            <input #arquivo type="file" accept=".xlsx,.xlsm,.csv" hidden aria-label="Arquivo da base (XLSX ou CSV)" (change)="importar(arquivo)">
+          }
+        }
+        <button class="btn btn--primary" data-action="nova" (click)="nova()"><svg icone="plus"></svg><span>Nova OS</span></button>
+      </div>
+    </header>
+
+    <div class="content" #conteudo>
+      <app-filtros />
+      @if (painel.mostraPeriodo()) {<app-periodo />}
+      <router-outlet />
+    </div>
+  </main>
+</div>
+@if (menuAberto()) {<div class="backdrop" (click)="menuAberto.set(false)"></div>}
+<app-janelas />

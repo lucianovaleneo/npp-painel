@@ -1,0 +1,16 @@
+node_modules/
+.DS_Store
+*.log
+.env*
+.claude/settings.local.json
+
+# planilhas e relatórios exportados não vão para o repositório
+*.xlsx
+*.xlsm
+*.csv
+
+# Firebase: site montado e arquivos do emulador
+dist/
+.angular/
+.firebase/
+*-debug.log

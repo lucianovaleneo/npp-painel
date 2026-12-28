@@ -1,0 +1,43 @@
+<app-janela [j]="j()" [icone]="c.ordem ? 'edit' : 'plus'" [titulo]="c.ordem ? 'Editar ordem de serviço' : 'Nova ordem de serviço'"
+  [sub]="c.ordem ? c.ordem.os + ' · ' + (c.ordem.user ? 'criada no painel' : 'BASE_PCP_CARTEIRA') : 'Campos da carteira (BASE_PCP_CARTEIRA)'">
+  <form [id]="'form' + j().n" novalidate (submit)="$event.preventDefault(); fecharSe(c.salvar())">
+    <div class="form-section">
+      <h4>Status</h4>
+      <div class="status-switch">
+        <label class="st-pend"><input type="radio" name="status" value="PENDENTE" [checked]="!c.executada()" (change)="c.mudar('status', 'PENDENTE')"><i></i>Pendente</label>
+        <label class="st-exec"><input type="radio" name="status" value="EXECUTADO" [checked]="c.executada()" (change)="c.mudar('status', 'EXECUTADO')"><i></i>Executada</label>
+      </div>
+    </div>
+    @for (s of c.secoes; track s.titulo) {
+      <div class="form-section">
+        <h4>{{ s.titulo }}</h4>
+        <div class="form-grid">
+          @for (f of s.campos; track f.nome) {
+            @let id = 'f' + j().n + f.nome;
+            @let trava = f.nome === 'prog' && c.travada();
+            <div class="field {{ f.largo ? 'c6' : 'c2' }}" [class.is-invalid]="c.invalidos().has(f.nome)" [class.is-locked]="trava" [style.opacity]="f.nome === 'exec' && !c.executada() ? 0.5 : null">
+              <label [for]="id">{{ f.rotulo }}@if (c.obrigatorio(f)) {&ngsp;<span class="req">*</span>}</label>
+              @if (f.largo) {<textarea [id]="id" [name]="f.nome" [value]="c.dados()[f.nome]" (input)="mudar(f.nome, $event)"></textarea>}
+              @else if (f.opcoes) {
+                <select [id]="id" [name]="f.nome" (change)="mudar(f.nome, $event)">
+                  @if (f.vazio) {<option value="" [selected]="!c.dados()[f.nome]">—</option>}
+                  @for (o of c.opcoesDe(f); track o) {<option [value]="o" [selected]="o === c.dados()[f.nome]">{{ o }}</option>}
+                </select>
+              } @else {
+                <input [id]="id" [name]="f.nome" [type]="f.tipo || 'text'" [value]="c.dados()[f.nome]" [attr.step]="f.passo ?? (f.tipo === 'number' ? 'any' : null)" [attr.list]="f.lista ? id + 'l' : null" [readOnly]="trava" [attr.aria-required]="c.obrigatorio(f)" autocomplete="off" (input)="mudar(f.nome, $event)">
+                @if (f.lista) {<datalist [id]="id + 'l'">@for (v of c.sugestoes(f.nome); track v) {<option [value]="v"></option>}</datalist>}
+              }
+              @if (trava) {<small class="field__note">{{ c.notaProg }}</small>}
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </form>
+  <ng-container ngProjectAs="[rodape]">
+    @if (c.ordem && podeEditar()) {<button type="button" class="btn btn--danger" (click)="fecharSe(c.excluir())"><svg icone="trash"></svg><span>{{ c.confirmando() ? 'Confirmar exclusão' : 'Excluir' }}</span></button>}
+    <span class="spacer"></span>
+    <button type="button" class="btn btn--ghost" (click)="fechar()">{{ podeEditar() ? 'Cancelar' : 'Fechar' }}</button>
+    @if (podeEditar()) {<button type="submit" class="btn btn--primary" [attr.form]="'form' + j().n"><svg icone="check"></svg>{{ c.ordem ? 'Salvar alterações' : 'Criar ordem' }}</button>}
+  </ng-container>
+</app-janela>

@@ -1,0 +1,68 @@
+rules_version = '2';
+// Ter uma conta no Authentication não basta: só entra quem tem users/{uid} ativo, criado por um administrador.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function perfil(papeis) {
+      let u = get(/databases/$(db)/documents/users/$(request.auth.uid)).data;
+      return u.ativo == true && u.papel in papeis;
+    }
+    function le() { return request.auth != null && perfil(['admin', 'editor', 'leitura']); }
+    function edita() { return request.auth != null && perfil(['admin', 'editor']); }
+    function admin() { return request.auth != null && perfil(['admin']); }
+    function assinado() { return request.resource.data.por == request.auth.uid && request.resource.data.em == request.time; }
+
+    match /users/{uid} {
+      function valido() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['nome', 'email', 'papel', 'ativo']) && d.keys().hasAll(['nome', 'email', 'papel', 'ativo'])
+          && d.nome is string && d.nome.size() >= 2 && d.nome.size() <= 80 && d.email is string && d.email.size() <= 200
+          && d.papel in ['admin', 'editor', 'leitura'] && d.ativo is bool;
+      }
+      allow get: if request.auth != null && (request.auth.uid == uid || admin());
+      allow list: if admin();
+      // ninguém muda o próprio perfil: assim sempre sobra um administrador
+      allow create: if admin() && valido();
+      allow update: if admin() && valido() && uid != request.auth.uid && request.resource.data.email == resource.data.email;
+    }
+    match /settings/current {
+      allow get: if le();
+      allow update: if admin() && request.resource.data.keys().hasOnly(['fonte', 'modoTeste', 'months', 'coordinates'])
+        && request.resource.data.months is map && request.resource.data.modoTeste is bool;
+    }
+    match /settings/regions {
+      allow get: if le();
+      allow create, update: if admin() && assinado() && request.resource.data.keys().hasOnly(['itens', 'por', 'em'])
+        && request.resource.data.itens is list && request.resource.data.itens.size() <= 500;
+    }
+    // uma linha da planilha por documento; só a importação do administrador muda
+    match /workOrders/{id} {
+      allow read: if le();
+      allow create, update: if admin() && request.resource.data.month is string && request.resource.data.OS_CORRECAO is string && request.resource.data.importedAt == request.time;
+      allow delete: if admin();
+    }
+    function resumo() { return request.resource.data.keys().hasOnly(['dados']) && request.resource.data.dados is bytes; }
+    match /workOrderSnapshots/{id}/parts/{n} {
+      allow read: if le();
+      allow create: if admin() && resumo();
+      allow delete: if admin();
+    }
+    match /coordinates/{id}/parts/{n} {
+      allow read: if le();
+      allow create: if admin() && resumo();
+      allow delete: if admin();
+    }
+    match /adjustments/{g} {
+      allow read: if le();
+      allow create, update: if edita() && assinado() && g.matches('^([0-9]{4}-[0-9]{2}_[0-7]|u[0-9]{1,2})$')
+        && request.resource.data.keys().hasOnly(['itens', 'por', 'em']) && request.resource.data.itens is map;
+    }
+    // locais de toda a rede; só mudam por scripts/firebase.mjs installations, com o acesso de quem administra o projeto
+    match /installations/{p} {
+      allow get: if le();
+    }
+    match /history/{h} {
+      allow read: if admin();
+      allow create: if edita() && assinado() && request.resource.data.keys().hasOnly(['por', 'em', 'n', 'mudancas']);
+    }
+  }
+}

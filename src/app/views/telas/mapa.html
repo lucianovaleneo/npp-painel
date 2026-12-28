@@ -1,0 +1,74 @@
+<section class="view is-active">
+  <div class="orders-toolbar">
+    <div class="orders-toolbar__left">
+      <app-escolha id="mapaSit" [opcoes]="situacoes" [(valor)]="c.sit" rotulo="Situação das OS no mapa" />
+      <span class="mapa-info" aria-live="polite"><b>{{ c.comLocal() | n }} OS</b> no mapa@if (c.semLocal()) {&ngsp;· <b>{{ c.semLocal() | n }}</b> sem coordenada}</span>
+    </div>
+    <div class="orders-toolbar__right">
+      <button class="btn" [class.btn--soft]="c.modoArea()" [class.btn--ghost]="!c.modoArea()" [attr.aria-pressed]="c.modoArea()" title="Desenhe um retângulo no mapa (ou segure Shift e arraste)" (click)="c.modoArea.set(!c.modoArea())"><svg icone="area"></svg>Selecionar área</button>
+      @if (c.admin()) {
+        <button class="btn btn--ghost" title="Importar um JSON com coordenadas que ainda não estão no banco" (click)="arquivo.click()"><svg icone="upload"></svg>Importar coordenadas</button>
+        <input #arquivo type="file" accept=".json,.geojson" hidden aria-label="Arquivo JSON de coordenadas" (change)="importar(arquivo)">
+      }
+      <button class="btn btn--primary" (click)="c.abrirKml()"><svg icone="download"></svg>Gerar KML</button>
+    </div>
+  </div>
+  <div class="mapa-layout">
+    <div class="mapa-caixa">
+      <div class="mapa" [class.is-area]="c.modoArea()">
+        <canvas #tela tabindex="0" role="application" aria-label="Mapa das ordens de serviço. Setas movem, mais e menos aproximam."></canvas>
+        <div class="mapa__zoom"><button type="button" aria-label="Aproximar" (click)="mapa?.aproximar(1)">+</button><button type="button" aria-label="Afastar" (click)="mapa?.aproximar(-1)">−</button><button type="button" aria-label="Enquadrar todos os pontos" title="Enquadrar todos" (click)="mapa?.enquadrar()">⤢</button></div>
+        <div #area class="mapa__rect" hidden></div>
+        <div class="mapa__fonte">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>
+      </div>
+      @if (c.cartao(); as p) {
+        <div class="mapa-card">
+          <button type="button" class="modal__close" aria-label="Fechar" (click)="c.fecharCartao()"><svg icone="x"></svg></button>
+          <p class="mapa-card__loc mono">{{ p.lat.toFixed(6) }}, {{ p.lng.toFixed(6) }}</p>
+          @if (p.aprox) {<p class="mapa-card__aprox">Local aproximado (mesma placa em outra OS)</p>}
+          @if (p.incertas.length) {<p class="mapa-card__aprox">Local a confirmar: a placa tem mais de um local cadastrado</p>}
+          @for (r of p.visiveis; track r.id) {
+            <div class="mapa-card__os" role="button" tabindex="0" (click)="acoes.abrir(r.id)" (keydown.enter)="acoes.abrir(r.id)">
+              <div><strong class="mono">{{ r.os }}</strong><app-situacao [ordem]="r" /></div>
+              <small>{{ r.desc || r.tipo }}</small>
+              <small>{{ r.alim }} · placa {{ r.placa || '—' }} · prazo {{ r.prazo | data }}{{ r.prog && !feita(r) ? ' · programada ' : '' }}@if (r.prog && !feita(r)) {{{ r.prog | data }}}</small>
+            </div>
+          }
+          @if (p.restam > 0) {<small>e mais {{ p.restam | n }} OS</small>}
+        </div>
+      }
+    </div>
+
+    <aside class="mapa-lado" aria-label="Programação pelo mapa">
+      <div class="mapa-cal">
+        <h3>{{ c.nomeMes }}</h3>
+        <div class="mapa-cal__sem"><span>D</span><span>S</span><span>T</span><span>Q</span><span>Q</span><span>S</span><span>S</span></div>
+        <div class="mapa-cal__dias">
+          @for (v of c.vazios; track $index) {<span></span>}
+          @for (d of c.dias(); track d.k) {
+            <button type="button" class="mapa-dia" [class.is-today]="d.hoje" [class.is-drop]="alvo() === d.k" [attr.data-dia]="d.k" [title]="d.titulo"
+              (click)="verDia(d.k)" (dragenter)="$event.preventDefault(); alvo.set(d.k)" (dragover)="$event.preventDefault(); alvo.set(d.k)" (dragleave)="alvo.set('')" (drop)="soltar($event, d.k)">
+              <b>{{ d.dia }}</b><span>@if (d.pend) {<i class="is-pend">{{ d.pend | compacto }}</i>}@if (d.exec) {<i class="is-exec">{{ d.exec | compacto }}</i>}</span>
+            </button>
+          }
+        </div>
+      </div>
+      <div class="mapa-sel">
+        @let s = c.resumo();
+        @if (s.n) {
+          <div class="mapa-sel__head"><div><h3>{{ s.n | n }} OS {{ s.n === 1 ? 'selecionada' : 'selecionadas' }}</h3><p>{{ s.qtd | q }} serviços · {{ s.hh | h }} de HH</p></div><button type="button" class="btn btn--ghost btn--sm" (click)="c.limparSelecao()">Limpar</button></div>
+          @if (s.programaveis && c.podeEditar()) {
+            <div class="mapa-sel__lote" [appArrastar]="selecao">⋮⋮ Arraste {{ s.programaveis | n }} OS para um dia</div>
+            <form class="mapa-sel__data" (submit)="$event.preventDefault(); c.soltar(selecao, dia.value)"><input #dia type="date" [min]="de" [max]="ate" [value]="hoje" aria-label="Dia da programação"><button class="btn btn--soft btn--sm">Programar</button></form>
+          }
+          <div class="mapa-sel__lista">
+            @for (r of s.visiveis; track r.id) {<app-cartao-os [ordem]="r" [appArrastar]="r.id" (click)="acoes.abrir(r.id)" (keydown.enter)="acoes.abrir(r.id)" />}
+            @if (s.restam) {<button type="button" class="btn btn--ghost btn--sm" (click)="c.mostrarMais()">Mostrar mais de {{ s.restam | n }}</button>}
+          </div>
+        } @else {<app-vazio titulo="Nenhuma OS selecionada" texto="Clique num ponto ou use “Selecionar área”." />}
+      </div>
+    </aside>
+  </div>
+  <p class="cal-hint"><svg icone="info"></svg>Arraste um ponto, ou vários selecionados, até um dia para programar. Clique num grupo para aproximar e num dia para ver as OS dele. Só OS com prazo no mês atual podem ser programadas.</p>
+</section>
+@if (fantasma(); as f) {<div class="map-ghost" [style.transform]="'translate(' + (f.x + 14) + 'px, ' + (f.y + 14) + 'px)'">{{ f.texto }}</div>}

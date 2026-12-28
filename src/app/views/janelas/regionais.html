@@ -1,0 +1,25 @@
+<app-janela [j]="j()" icone="edit" classe="modal__box--regs" titulo="Regionais por superintendência" sub="A regional é o valor da coluna REGIAO. A mudança vale para toda a equipe.">
+  <form id="formRegionais" novalidate (submit)="$event.preventDefault(); fecharSe(c.salvar())">
+    <datalist id="rgSup">@for (v of c.superintendencias(); track v) {<option [value]="v"></option>}</datalist>
+    <datalist id="rgSet">@for (v of c.setores(); track v) {<option [value]="v"></option>}</datalist>
+    <div class="regs">
+      <div class="regs__h" aria-hidden="true"><span>Superintendência</span><span>Setor</span><span>Regional (UTD)</span><span>OS</span><span></span></div>
+      @for (l of c.linhas(); track l.n) {
+        <div class="regs__r">
+          <input #a list="rgSup" maxlength="80" aria-label="Superintendência" [value]="l.superintendencia" (input)="c.mudar(l.n, 'superintendencia', a.value)">
+          <input #b list="rgSet" maxlength="80" aria-label="Setor" [value]="l.setor" (input)="c.mudar(l.n, 'setor', b.value)">
+          <input #r maxlength="80" aria-label="Regional" [value]="l.regional" (input)="c.mudar(l.n, 'regional', r.value)">
+          <span class="regs__n">{{ c.quantas(l.regional) }}</span>
+          <button type="button" class="regs__x" aria-label="Remover regional" title="Remover" (click)="c.remover(l.n)"><svg icone="trash"></svg></button>
+        </div>
+      }
+    </div>
+    <button type="button" class="btn btn--soft btn--sm" (click)="c.adicionar()"><svg icone="plus"></svg>Adicionar regional</button>
+    @if (c.erro()) {<p class="login__erro" role="alert">{{ c.erro() }}</p>}
+  </form>
+  <ng-container ngProjectAs="[rodape]">
+    <button type="button" class="btn btn--ghost" title="Preenche com a tabela original; só vale depois de salvar" (click)="c.usarOriginal()">Tabela original</button><span class="spacer"></span>
+    <button type="button" class="btn btn--ghost" (click)="fechar()">Cancelar</button>
+    <button type="submit" form="formRegionais" class="btn btn--primary" [disabled]="c.salvando()"><svg icone="check"></svg><span>Salvar</span></button>
+  </ng-container>
+</app-janela>

@@ -1,0 +1,91 @@
+<section class="view is-active">
+  <div class="cal-toolbar">
+    <div class="cal-toolbar__nav">
+      <button class="btn btn--ghost btn--icon" aria-label="Mês anterior" (click)="c.mover(-1)"><svg icone="chevL"></svg></button>
+      <button class="btn btn--ghost btn--icon" aria-label="Próximo mês" (click)="c.mover(1)"><svg icone="chevR"></svg></button>
+      <button class="btn btn--soft btn--sm" (click)="c.irParaHoje()">Hoje</button>
+      <div class="cal-toolbar__month">@for (m of [c.nomeMes()]; track m) {<span>{{ m }}</span>}</div>
+    </div>
+    <div class="cal-toolbar__right">
+      <div class="legend"><span><i style="background: #00843D"></i>Executadas</span><span><i style="background: #E0A21A"></i>Pendentes</span><span><i style="background: #D7263D"></i>Atrasadas</span></div>
+      <button class="btn btn--soft" id="btnRedistribuir" [disabled]="!c.alcancaMesAtual()" [title]="c.alcancaMesAtual() ? 'Distribuir as OS pendentes com prazo no mês atual pelos dias do mês atual' : c.motivoDesativado" (click)="c.redistribuir()"><svg icone="shuffle"></svg>Redistribuir mês</button>
+      <button class="btn btn--ghost" id="btnResetRedist" [disabled]="!c.alcancaMesAtual()" [title]="c.alcancaMesAtual() ? 'Desfazer a redistribuição do mês atual' : c.motivoDesativado" (click)="c.resetar()"><svg icone="undo"></svg>Resetar</button>
+      <button class="btn btn--ghost" title="Gerar relatório em PDF do mês exibido, com os filtros aplicados" (click)="c.relatorio()"><svg icone="file"></svg>Relatório PDF</button>
+      <button class="btn btn--primary" data-action="nova" (click)="acoes.nova(c.dia())"><svg icone="plus"></svg>Agendar OS</button>
+    </div>
+  </div>
+
+  <div class="cal-layout" [class.is-collapsed]="c.recolhido()">
+    <aside class="cal-side" aria-label="Ordens para agendar">
+      <div class="cal-side__head">
+        <div><h3>OS para agendar</h3><p>{{ c.agendar().length | n }} {{ c.agendar().length === 1 ? 'ordem' : 'ordens' }} · {{ c.servicosAgendar() | q }} serviços</p></div>
+        <button class="icon-btn" id="sideToggle" title="Recolher painel" aria-label="Recolher painel" (click)="c.recolhido.set(!c.recolhido())"><svg icone="chevL"></svg></button>
+      </div>
+      <app-escolha class="cal-side__tabs" [opcoes]="abas" [(valor)]="c.aba" rotulo="Quais ordens listar" />
+      <label class="cal-side__search"><svg icone="search"></svg><input #q type="search" placeholder="Buscar OS, alimentador, defeito…" autocomplete="off" aria-label="Buscar nas ordens para agendar" [value]="c.busca()" (input)="buscar(q.value)"></label>
+      <div class="cal-side__list">
+        @for (r of c.agendarVisiveis(); track r.id) {<app-cartao-os [ordem]="r" [appArrastar]="r.id" (click)="acoes.abrir(r.id)" (keydown.enter)="acoes.abrir(r.id)" />} @empty {<app-vazio titulo="Nada para agendar" [texto]="c.agendarVazio()" />}
+        @if (c.agendarRestam(); as n) {<button class="btn btn--ghost btn--sm cal-side__more" (click)="c.mostrarMais()">Mostrar mais {{ menor(60, n) | n }} de {{ n | n }}</button>}
+      </div>
+      <p class="cal-side__hint"><svg icone="info"></svg>Só entram OS com prazo no mês atual. Arraste uma até um dia para agendar.</p>
+    </aside>
+
+    <div class="calendar">
+      <div class="calendar__head"><div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div></div>
+      <div class="calendar__grid">
+        @for (d of c.celulas(); track d.k; let i = $index) {
+          <div class="day" [class.is-out]="d.fora" [class.is-today]="d.hoje" [class.is-weekend]="d.fimDeSemana" [class.is-selected]="d.k === c.dia()" [class.is-drop]="alvo() === d.k"
+            tabindex="0" role="button" [attr.aria-label]="c.rotulo(d)" [style.--heat]="d.calor.toFixed(2)" [style.animation-delay.ms]="i * 12"
+            (click)="c.abrirDia(d.k)" (keydown.enter)="$event.target === $event.currentTarget && c.abrirDia(d.k)" (dragenter)="$event.preventDefault(); alvo.set(d.k)" (dragover)="$event.preventDefault(); alvo.set(d.k)" (dragleave)="sair($event, d.k)" (drop)="soltar($event, d.k)">
+            <div class="day__top">
+              <span class="day__num">{{ d.dia }}</span>
+              @if (d.agenda) {<button class="day__add" data-add [title]="c.dicaAgendar(d.k)" aria-label="Agendar ordem neste dia" (click)="$event.stopPropagation(); acoes.nova(d.k)"><svg icone="plus"></svg></button>}
+            </div>
+            @if (d.g; as g) {
+              <div class="day__stats">
+                @if (g.exec) {<span class="day__stat day__stat--exec" title="Executadas">{{ g.exec | compacto }}</span>}
+                @if (g.pend) {<span class="day__stat day__stat--pend" title="Pendentes">{{ g.pend | compacto }}</span>}
+                @if (g.late) {<span class="day__stat day__stat--late" title="Atrasadas">{{ g.late | compacto }}</span>}
+              </div>
+              <div class="day__items">
+                @for (r of d.itens; track r.id) {<div class="chip chip--{{ sit(r) }}" [appArrastar]="r.id" [title]="r.os + ' — ' + (r.desc || r.tipo)" (click)="$event.stopPropagation(); acoes.abrir(r.id)"><span>{{ r.os }}</span></div>}
+                @if (g.itens.length > 3) {<span class="day__more">+{{ g.itens.length - 3 | n }} ordens</span>}
+              </div>
+            }
+          </div>
+        }
+      </div>
+    </div>
+  </div>
+  <p class="cal-hint"><svg icone="info"></svg><span>Arraste uma OS do painel lateral para um dia para agendar · clique em um dia para ver e editar as ordens · use o <b>+</b> para criar · arraste uma ordem para outro dia para reprogramar. O calendário mostra só as OS com prazo no período selecionado.</span></p>
+</section>
+
+@if (c.gaveta(); as g) {
+  <aside class="drawer" aria-label="Ordens do dia" animate.leave="is-closing">
+    <div class="drawer__head">
+      <div class="row"><div><h3>{{ g.titulo }}</h3><p>{{ g.semana }} · {{ g.total | n }} ordens</p></div><button class="modal__close" aria-label="Fechar" (click)="c.fecharDia()"><svg icone="x"></svg></button></div>
+      <div class="drawer__stats"><span>✓ {{ g.n.exec | n }} executadas</span><span>● {{ g.n.pend | n }} pendentes</span>@if (g.n.late) {<span>⚠ {{ g.n.late | n }} atrasadas</span>}</div>
+    </div>
+    <div class="drawer__tools">
+      @if (g.agenda) {<button class="btn btn--primary btn--sm" data-add (click)="acoes.nova(g.k)"><svg icone="plus"></svg>Agendar neste dia</button>}
+      @if (g.n.pend + g.n.late) {<button class="btn btn--soft btn--sm" data-done-all (click)="acoes.concluirDia(g.k)"><svg icone="check"></svg>Executar todas</button>}
+    </div>
+    <div class="drawer__list">
+      @for (r of g.visiveis; track r.id) {
+        <div class="os-card os-card--{{ sit(r) }}" [appArrastar]="r.id" (click)="acoes.abrir(r.id)">
+          <span class="os-card__bar"></span>
+          <div class="os-card__main">
+            <div class="os-card__title"><span class="mono">{{ r.os }}</span><app-situacao [ordem]="r" /></div>
+            <div class="os-card__desc" [title]="r.desc">{{ r.tipo }}{{ r.desc ? ' · ' + r.desc : '' }}</div>
+            <div class="os-card__meta"><app-executor [valor]="r.executor" /><span>{{ r.regiao }}</span><span class="mono">{{ r.alim }}</span>@if (r.turma) {<span class="mono">· {{ r.turma }}</span>}@if (r.qtd) {<span>· {{ r.qtd | q }} serv.</span>}@if (r.hh) {<span>· {{ r.hh | q }} h</span>}</div>
+          </div>
+          <div class="os-card__actions">
+            @if (sit(r) !== 'exec') {<button class="icon-btn icon-btn--done" data-act="done" title="Marcar como executada" aria-label="Marcar como executada" (click)="$event.stopPropagation(); acoes.concluir(r.id)"><svg icone="check"></svg></button>}
+            <button class="icon-btn" title="Editar" aria-label="Editar" (click)="$event.stopPropagation(); acoes.abrir(r.id)"><svg icone="edit"></svg></button>
+          </div>
+        </div>
+      } @empty {<app-vazio titulo="Dia livre" texto="Nenhuma ordem com prazo no período selecionado neste dia." />}
+      @if (g.restam) {<button class="btn btn--ghost" (click)="c.maisDoDia()">Mostrar mais {{ menor(60, g.restam) | n }} de {{ g.restam | n }} restantes</button>}
+    </div>
+  </aside>
+}
