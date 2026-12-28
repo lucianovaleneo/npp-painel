@@ -23,7 +23,9 @@ Painel web para acompanhar e gerenciar as ordens de serviço (OS) de manutençã
 | Idioma | Português do Brasil: interface, comentários e documentação |
 | Dependências | `@angular/*`, `firebase`, `rxjs`; no desenvolvimento, Angular CLI, TypeScript e Vitest |
 | Dependência do extrator | Python 3 com `pandas` e `openpyxl` |
-| Controle de versão | Git, na pasta `painel-os/`; repositório **privado** `pndsmaia/painel-os-npp` no GitHub, branch `main`. A planilha de origem não é versionada; `data/ordens.js` (dados reais) é, por isso o repositório não deve ficar público |
+| Controle de versão | Git; repositório **público** `lucianovaleneo/npp-painel` no GitHub, branch `main`. A planilha de origem não é versionada; `data/ordens.js` e `data/coordenadas.js` (dados reais) são, e qualquer pessoa pode baixá-los. Manter público foi decisão do usuário (28/12/2026) |
+| Segunda publicação | GitHub Pages em https://lucianovaleneo.github.io/npp-painel/, pela branch `gh-pages` (alvo `deploy` do `angular.json`, `angular-cli-ghpages`). Não leva `data/` nem os cabeçalhos de segurança do `firebase.json` (inclusive a CSP). `npm run publicar` não a atualiza |
+| Pasta do projeto | `painel-os/` neste documento é a raiz do repositório (no clone atual, `npp-painel/`) |
 
 ### Regras que não podem ser quebradas
 
@@ -414,7 +416,7 @@ Padrões: nomes BEM (`bloco__parte--variação`), estados com `is-*`, reaproveit
 
 ## 9. Comandos
 
-Executar dentro de `painel-os/`:
+Executar dentro de `painel-os/` (a raiz do repositório):
 ```bash
 npm install            # uma vez
 npm start              # painel em http://127.0.0.1:8791 (use com ?emulador=1)
@@ -430,6 +432,8 @@ npm run dados          # planilha → data/ordens.js, sem modo de teste
 npm run dados:teste    # idem, com o modo de teste
 ```
 Os extratores exigem `pip install pandas openpyxl`.
+
+`npm run dados`, `dados:teste`, `coordenadas` e `installations` leem arquivos da pasta **acima** do repositório (`../backlog_manut.xlsx` e `../instalacoes.json`), que não são versionados. Em 28/12/2026 eles não estavam na máquina do clone atual; sem eles, esses comandos não funcionam.
 
 ---
 
