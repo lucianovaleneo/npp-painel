@@ -16,15 +16,15 @@ Painel web para acompanhar e gerenciar as ordens de serviço (OS) de manutençã
 | Item | Valor |
 |---|---|
 | Tecnologia | **Angular 22** (standalone, signals, sem zone.js), TypeScript e SCSS, em arquitetura **MVC**. Gráficos, mapa, PDF e XLSX são código próprio |
-| Como abre | Site no Firebase Hosting, com login. Não abre mais por dois cliques (só o painel antigo, em `legado/`) |
-| Endereço | https://npp-painel.web.app (no ar desde 25/12/2026) |
-| Backend | Firebase: Authentication, Firestore (`firestore.rules`) e Hosting. Sem servidor próprio e sem Cloud Functions (plano gratuito) |
+| Como abre | Site no GitHub Pages, com login. Não abre mais por dois cliques (só o painel antigo, em `legado/`) |
+| Endereço | https://lucianovaleneo.github.io/npp-painel/ (único endereço desde 28/12/2026; o npp-painel.web.app foi abandonado) |
+| Backend | Firebase: Authentication e Firestore (`firestore.rules`). O Firebase Hosting não é mais usado. Sem servidor próprio e sem Cloud Functions (plano gratuito) |
 | Onde ficam as alterações | Firestore. A planilha nunca é alterada |
 | Idioma | Português do Brasil: interface, comentários e documentação |
 | Dependências | `@angular/*`, `firebase`, `rxjs`; no desenvolvimento, Angular CLI, TypeScript e Vitest |
 | Dependência do extrator | Python 3 com `pandas` e `openpyxl` |
 | Controle de versão | Git; repositório **público** `lucianovaleneo/npp-painel` no GitHub, branch `main`. A planilha de origem não é versionada; `data/ordens.js` e `data/coordenadas.js` (dados reais) são, e qualquer pessoa pode baixá-los. Manter público foi decisão do usuário (28/12/2026) |
-| Segunda publicação | GitHub Pages em https://lucianovaleneo.github.io/npp-painel/, pela branch `gh-pages` (alvo `deploy` do `angular.json`, `angular-cli-ghpages`). Não leva `data/` nem os cabeçalhos de segurança do `firebase.json` (inclusive a CSP). `npm run publicar` não a atualiza |
+| Publicação | `npm run publicar` monta o site e envia à branch `gh-pages` (`angular-cli-ghpages`). Não leva `data/`. O GitHub Pages não permite cabeçalhos próprios: não há CSP. O domínio precisa constar em Authentication → Domínios autorizados |
 | Pasta do projeto | `painel-os/` neste documento é a raiz do repositório (no clone atual, `npp-painel/`) |
 
 ### Regras que não podem ser quebradas
@@ -35,8 +35,8 @@ Painel web para acompanhar e gerenciar as ordens de serviço (OS) de manutençã
 4. **Redistribuir e resetar afetam só as OS filtradas.**
 5. **Filtros são de seleção múltipla e interligados** (opções sem OS somem).
 6. **A Visão geral sempre abre no mês atual**, pela coluna `PRAZO`.
-7. **Login e dados pelo Firebase** (projeto `npp-painel`): Authentication com e-mail e senha, e Firestore. O SDK vem do pacote `firebase`, empacotado no build; nada de script de CDN (a CSP do Hosting bloqueia).
-8. **Nenhum dado da base vai para terceiros além do Firebase do projeto.** `data/` nunca é publicada no Hosting. O mapa só pede ao OpenStreetMap as imagens da área vista; o texto do WhatsApp vai pela área de transferência, nunca pela URL.
+7. **Login e dados pelo Firebase** (projeto `npp-painel`): Authentication com e-mail e senha, e Firestore. O SDK vem do pacote `firebase`, empacotado no build; nada de script de CDN.
+8. **Nenhum dado da base vai para terceiros além do Firebase do projeto.** `data/` nunca vai para o site publicado. O mapa só pede ao OpenStreetMap as imagens da área vista; o texto do WhatsApp vai pela área de transferência, nunca pela URL.
 9. **Valor da planilha só entra na tela por interpolação do Angular (`{{ }}`)**, que já escapa. Nada de `innerHTML` nem `bypassSecurityTrust…` com dado da base.
 10. **Não editar `data/ordens.js` à mão** (é gerado) e **respeitar as camadas MVC** (seção 6).
 11. **"Atualizar base" troca só as OS com prazo no mês atual, sempre.** Apaga as do mês, grava as do arquivo e mantém os agendamentos. Os outros meses só entram por `scripts/firebase.mjs orders <de> <até>`.
@@ -428,7 +428,8 @@ npm start              # painel em http://127.0.0.1:8791 (use com ?emulador=1)
 npm test               # testes automáticos (Vitest)
 npm run build          # monta dist/
 npm run emulador       # Firebase local para testes (projeto demo-npp)
-npm run publicar       # monta e publica Hosting + regras (pedir autorização antes)
+npm run publicar       # monta e publica o site no GitHub Pages (pedir autorização antes)
+npm run regras         # publica firestore.rules e índices (idem)
 npm run installations  # envia ../instalacoes.json ao banco e liga os locais das OS (idem)
 node scripts/firebase.mjs orders 2026-08 2026-12   # envia as OS desses meses (ou de um ano); recusa meses que já estão no banco (idem)
 node scripts/firebase.mjs admin email "Nome"   # 1º administrador

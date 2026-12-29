@@ -12,8 +12,8 @@ Painel em **Angular 22 (MVC: `src/app/models`, `views`, `controllers`, mais `ser
 4. **Redistribuir e resetar afetam só as OS filtradas.**
 5. **Filtros são de seleção múltipla e interligados** (opções sem OS somem).
 6. **A Visão geral sempre abre no mês atual**, pela coluna `PRAZO`.
-7. **Login e dados pelo Firebase** (projeto `npp-painel`): Authentication com e-mail e senha, e Firestore. O SDK vem do pacote `firebase`, empacotado no build; nada de script de CDN (a CSP do Hosting bloqueia).
-8. **Nenhum dado da base vai para terceiros além do Firebase do projeto.** `data/` nunca é publicada no Hosting. O mapa só pede ao OpenStreetMap as imagens da área vista; o texto do WhatsApp vai pela área de transferência, nunca pela URL.
+7. **Login e dados pelo Firebase** (projeto `npp-painel`): Authentication com e-mail e senha, e Firestore. O SDK vem do pacote `firebase`, empacotado no build; nada de script de CDN.
+8. **Nenhum dado da base vai para terceiros além do Firebase do projeto.** `data/` nunca vai para o site publicado. O mapa só pede ao OpenStreetMap as imagens da área vista; o texto do WhatsApp vai pela área de transferência, nunca pela URL.
 9. **Valor da planilha só entra na tela por interpolação do Angular (`{{ }}`)**, que já escapa. Nada de `innerHTML` nem `bypassSecurityTrust…` com dado da base.
 10. **Não editar `data/ordens.js` à mão** (é gerado) e **respeitar as camadas MVC** (seção 6).
 11. **"Atualizar base" troca só as OS com prazo no mês atual, sempre.** Apaga as do mês, grava as do arquivo e mantém os agendamentos. Os outros meses só entram por `scripts/firebase.mjs orders <de> <até>`.
@@ -23,7 +23,7 @@ Painel em **Angular 22 (MVC: `src/app/models`, `views`, `controllers`, mais `ser
 
 - O **modo de teste está ligado** em `data/ordens.js`. Não rode `npm run dados` sem o usuário pedir.
 - Nunca apague `localStorage` ou `IndexedDB` de um endereço que o usuário use: os ajustes dele ficam lá.
-- Teste só no emulador (`npm run emulador`, `?emulador=1`), nunca no projeto real. Publicar (`npm run publicar`) só com autorização do usuário.
+- Teste só no emulador (`npm run emulador`, `?emulador=1`), nunca no projeto real. Publicar (`npm run publicar` para o site no GitHub Pages, `npm run regras` para o Firestore) só com autorização do usuário.
 - Mudou o mapeamento de colunas? Altere `scripts/extrair_dados.py` **e** `src/app/services/arquivos/leitor-planilha.ts`.
 - Regra de negócio vai em `models/`, com teste. Estado de tela é `signal` no controller (não há zone.js). Só `OrdensService` altera OS.
 - Não implemente as ideias listadas como não aprovadas no `Agent.md`.

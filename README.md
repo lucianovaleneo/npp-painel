@@ -3,7 +3,7 @@
 Painel em Angular (arquitetura MVC) e Firebase para acompanhar e gerenciar as OS da aba **BASE_PCP_CARTEIRA** do `backlog_manut.xlsx`.
 
 ## Como abrir
-Abra **https://npp-painel.web.app** e entre com seu e-mail e senha.
+Abra **https://lucianovaleneo.github.io/npp-painel/** e entre com seu e-mail e senha.
 
 ## Funcionalidades
 - **Visão geral**: abre sempre no **mês atual** filtrado pela coluna **Prazo**; atalhos (mês anterior/atual/próximo, trimestre, ano, tudo) ou intervalo De/Até. Ao clicar num KPI, a lista de ordens herda o período (chip removível). KPIs (total, executadas, pendentes, atrasadas, HH pendente), % de execução, execução agrupada por região / alimentador / turma / empresa / classificação / prioridade, tendência diária, pendentes por TIPO_DEFEITO e agenda.
