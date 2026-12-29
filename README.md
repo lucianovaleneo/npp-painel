@@ -30,8 +30,7 @@ Abra **https://lucianovaleneo.github.io/npp-painel/** e entre com seu e-mail e s
 - A base em uso fica no Firestore, com um documento por linha da planilha (coleção `workOrders`). O mês atual é atualizado por **Atualizar base**; os outros meses entram uma vez, em partes que caibam na cota diária, por `node scripts/firebase.mjs orders 2026-08 2026-12`.
 - Para gerar `data/ordens.js` de novo (não muda o banco):
   ```bash
-  pip install pandas openpyxl
-  npm run dados        # = python3 scripts/extrair_dados.py ../backlog_manut.xlsx
+  npm run dados        # = uv run --with pandas --with openpyxl scripts/extrair_dados.py ../backlog_manut.xlsx
   ```
 
 ## Desenvolvimento

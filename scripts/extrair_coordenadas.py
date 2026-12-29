@@ -1,8 +1,8 @@
-#!/usr/bin/env python3
+#!/usr/bin/env -S uv run --with pandas --with openpyxl
 """Gera data/coordenadas.js com a latitude/longitude das OS da carteira.
 
 Uso:
-  python3 scripts/extrair_coordenadas.py ../backlog_manut.xlsx
+  uv run --with pandas --with openpyxl scripts/extrair_coordenadas.py ../backlog_manut.xlsx
 
 A carteira (BASE_PCP_CARTEIRA) não tem coordenadas. Elas vêm da aba BASE_EQM da mesma planilha,
 usada SOMENTE para isso, ligada pela OS_CORRECAO. Quando a OS não tem ponto, vale o de outra OS na

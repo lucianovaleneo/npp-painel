@@ -22,7 +22,7 @@ Painel web para acompanhar e gerenciar as ordens de serviço (OS) de manutençã
 | Onde ficam as alterações | Firestore. A planilha nunca é alterada |
 | Idioma | Português do Brasil: interface, comentários e documentação |
 | Dependências | `@angular/*`, `firebase`, `rxjs`; no desenvolvimento, Angular CLI, TypeScript e Vitest |
-| Dependência do extrator | Python 3 com `pandas` e `openpyxl` |
+| Dependência do extrator | [uv](https://docs.astral.sh/uv/), que baixa o Python, o `pandas` e o `openpyxl` ao rodar |
 | Controle de versão | Git; repositório **público** `lucianovaleneo/npp-painel` no GitHub, branch `main`. A planilha de origem não é versionada; `data/ordens.js` e `data/coordenadas.js` (dados reais) são, e qualquer pessoa pode baixá-los. Manter público foi decisão do usuário (28/12/2026) |
 | Publicação | `npm run publicar` monta o site e envia à branch `gh-pages` (`angular-cli-ghpages`). Não leva `data/`. O GitHub Pages não permite cabeçalhos próprios: não há CSP. O domínio precisa constar em Authentication → Domínios autorizados |
 | Pasta do projeto | `painel-os/` neste documento é a raiz do repositório (no clone atual, `npp-painel/`) |
@@ -443,7 +443,7 @@ npm run coordenadas    # planilha (BASE_EQM) → data/coordenadas.js
 npm run dados          # planilha → data/ordens.js, sem modo de teste
 npm run dados:teste    # idem, com o modo de teste
 ```
-Os extratores exigem `pip install pandas openpyxl`.
+Os extratores rodam pelo `uv` (já embutido nos comandos `npm run`). Use sempre `uv` para Python, nunca `python3` ou `pip` direto.
 
 `npm run dados`, `dados:teste`, `coordenadas` e `installations` leem arquivos da pasta **acima** do repositório (`../backlog_manut.xlsx` e `../instalacoes.json`), que não são versionados. Em 28/12/2026 eles não estavam na máquina do clone atual; sem eles, esses comandos não funcionam.
 

@@ -1,6 +1,6 @@
 """Extrai as ordens de serviço da aba BASE_PCP_CARTEIRA do backlog_manut.xlsx para data/ordens.js.
 
-Uso: python3 scripts/extrair_dados.py ../backlog_manut.xlsx
+Uso: uv run --with pandas --with openpyxl scripts/extrair_dados.py ../backlog_manut.xlsx
 Gera um arquivo JS compacto (colunas + dicionário de strings) carregado pelo painel.
 
 Opção de teste: --pendente-com-data-executada
