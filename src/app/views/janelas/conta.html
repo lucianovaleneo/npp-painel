@@ -1,6 +1,19 @@
 @if (c.eu(); as eu) {
 <app-janela [j]="j()" icone="user" classe="modal__box--conta" [titulo]="eu.nome" [sub]="eu.email + ' · ' + papeis[eu.papel]">
   @if (c.admin()) {
+    @if (c.pedidos().length) {
+      <h4 class="conta-h">Aguardando aprovação ({{ c.pedidos().length }})</h4>
+      <div class="conta-lista">
+        @for (p of c.pedidos(); track p.uid) {
+          <div class="conta-u">
+            <div><strong>{{ p.nome }}</strong><small>{{ p.email }}</small></div>
+            <select #pp [attr.aria-label]="'Perfil de ' + p.nome" [disabled]="c.ocupado()"><option value="leitura">Só leitura</option><option value="editor">Programador</option><option value="admin">Administrador</option></select>
+            <button type="button" class="btn btn--primary btn--sm" [disabled]="c.ocupado()" (click)="c.aprovar(p, papel(pp.value))">Aprovar</button>
+            <button type="button" class="btn btn--ghost btn--sm" [disabled]="c.ocupado()" (click)="c.recusar(p)">Recusar</button>
+          </div>
+        }
+      </div>
+    }
     <h4 class="conta-h">Usuários</h4>
     <div class="conta-lista">
       @for (u of c.lista(); track u.uid) {

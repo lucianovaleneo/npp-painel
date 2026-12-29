@@ -30,6 +30,11 @@ export class SessaoController {
     await this.usuarios.entrar(email, senha, lembrar);
     await this.carregar();
   }
+  async cadastrar(nome: string, email: string, senha: string, repetida: string): Promise<void> {
+    if (senha !== repetida) throw new Error('As duas senhas não são iguais.');
+    this.aviso.set('');
+    await this.usuarios.cadastrar(nome, email, senha);
+  }
   async recuperarSenha(email: string): Promise<void> {
     if (!email) throw new Error('Digite o seu e-mail acima e clique de novo.');
     await this.usuarios.enviarEmailDeSenha(email);
@@ -47,7 +52,14 @@ export class SessaoController {
       }));
       this.usuarios.aoPerderAcesso(() => this.banco.recarregar());
       this.etapa.set('pronto');
+      this.avisarPedidos();
     } catch (e) { this.erro.set((e as Error).message); this.etapa.set('erro'); }
+  }
+  private avisarPedidos(): void {
+    if (!this.usuarios.admin()) return;
+    this.usuarios.listarPedidos().then((l) => {
+      if (l.length) this.toast.mostrar(l.length === 1 ? '1 cadastro aguardando aprovação' : `${l.length} cadastros aguardando aprovação`, 'Clique no seu nome, no menu, para aprovar.', 'warn');
+    }, (e) => console.warn(e));
   }
   abrirConta(): void { this.janelas.abrir('conta', null); }
   async sair(): Promise<void> { await this.banco.esperar(); await this.usuarios.sair(); this.banco.recarregar(); }

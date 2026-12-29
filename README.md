@@ -45,7 +45,7 @@ Estilos em `src/styles/` (cores da marca em `_variables.scss`). Detalhes técnic
 
 ## Login, banco de dados e mapa
 
-- **Login:** e-mail e senha (Firebase Authentication). O administrador cadastra as pessoas clicando no próprio nome, no rodapé do menu. "Esqueci a senha" envia um e-mail para criar outra.
+- **Login:** e-mail e senha (Firebase Authentication). Para pedir acesso, use **Criar conta com e-mail corporativo** (`nome_usuario@neoenergia.com`), clique no link de confirmação recebido e entre uma vez; o administrador aprova e escolhe o perfil clicando no próprio nome, no rodapé do menu, onde também pode cadastrar alguém à mão. "Esqueci a senha" envia um e-mail para criar outra.
 - **Perfis:** *Administrador* (usuários, base e coordenadas), *Programador* (agenda e edita) e *Só leitura*.
 - **Dados:** ficam no Firestore do projeto `npp-painel`. O que uma pessoa altera aparece na hora para as outras, e o banco guarda o histórico.
 - **Superintendências:** o administrador liga cada regional a uma superintendência em **Superintendência → Atribuir regionais**. A tabela original já vem preenchida e a mudança vale para todos.

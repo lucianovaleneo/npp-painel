@@ -308,6 +308,7 @@ Não há "redesenhar": mudou um `signal`, o Angular atualiza o que depende dele 
 | Coleção | Conteúdo |
 |---|---|
 | `users/{uid}` | nome, e-mail, papel e se está ativo |
+| `accessRequests/{uid}` | cadastro feito pela própria pessoa, esperando aprovação: nome, e-mail e data |
 | `settings/current` | fonte, `modoTeste`, `months` (resumo em uso de cada mês) e `coordinates` |
 | `settings/regions` | regional → setor → superintendência |
 | `workOrders/{OS_PRAZO_resumo}` | **uma linha da planilha por documento**, com os nomes das colunas, mais `month` e `importedAt` |
@@ -321,7 +322,8 @@ Não há "redesenhar": mudou um `signal`, o Angular atualiza o que depende dele 
 - **Cota diária gratuita:** 20 mil gravações, 20 mil exclusões e 50 mil leituras; volta de madrugada. Importar o mês gasta cerca de 3.500 gravações e 3.500 leituras. Os índices de `workOrders` são limitados em `firestore.indexes.json` para economizar espaço.
 - **`trocarMes`:** apaga os documentos do mês que não estão no arquivo, regrava os demais por inteiro, cria o resumo novo e só no fim muda `settings/current`. Se falhar antes disso, o painel continua com o mês anterior; importar de novo resolve. Os outros painéis abertos recarregam.
 - Ajustes: grava **só as OS que mudaram**. As mudanças dos outros chegam em tempo real (`onSnapshot`) e esperam se houver um arrasto em andamento. Se duas pessoas mudam a mesma OS, vale a última gravação. Sem conexão, o SDK reenvia sozinho enquanto a página estiver aberta.
-- **Perfis:** `admin`, `editor` (Programador), `leitura`. Quem decide é o `firestore.rules`; `OrdensController.bloqueado()` só avisa antes. Criar conta no Authentication não dá acesso: é preciso ter `users/{uid}` ativo, criado por um administrador. Ninguém muda o próprio perfil, para sempre sobrar um administrador.
+- **Perfis:** `admin`, `editor` (Programador), `leitura`. Quem decide é o `firestore.rules`; `OrdensController.bloqueado()` só avisa antes. Criar conta no Authentication não dá acesso: é preciso ter `users/{uid}` ativo, criado por um administrador.
+- **Autocadastro:** na tela de login, a pessoa cria a conta com e-mail `@neoenergia.com` (`emailCorporativo`) e confirma pelo link recebido. No primeiro login com o e-mail confirmado nasce o pedido em `accessRequests`. O administrador aprova, escolhendo o perfil, ou recusa, na janela da conta; é avisado ao entrar no painel. O `firestore.rules` repete a regra do domínio e exige o e-mail confirmado. Recusar apaga só o pedido (a conta continua no Authentication, sem acesso, e pode pedir de novo). O cadastro manual pelo administrador continua, para qualquer domínio. Ninguém muda o próprio perfil, para sempre sobrar um administrador.
 - A chave em `environments/firebase.ts` é pública por natureza. **Nunca** versione chave de conta de serviço.
 
 ### Receitas

@@ -24,6 +24,20 @@ service cloud.firestore {
       allow create: if admin() && valido();
       allow update: if admin() && valido() && uid != request.auth.uid && request.resource.data.email == resource.data.email;
     }
+    // cadastro feito pela própria pessoa: só com e-mail corporativo confirmado; quem libera é o administrador
+    match /accessRequests/{uid} {
+      function meu() { return request.auth != null && request.auth.uid == uid; }
+      allow get: if meu() || admin();
+      allow list: if admin();
+      allow create: if meu() && request.auth.token.email_verified == true
+        && request.auth.token.email.matches('.*@neoenergia[.]com')
+        && !exists(/databases/$(db)/documents/users/$(uid))
+        && request.resource.data.keys().hasOnly(['nome', 'email', 'em']) && request.resource.data.keys().hasAll(['nome', 'email', 'em'])
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.nome is string && request.resource.data.nome.size() >= 2 && request.resource.data.nome.size() <= 80
+        && request.resource.data.em == request.time;
+      allow delete: if admin();
+    }
     match /settings/current {
       allow get: if le();
       allow update: if admin() && request.resource.data.keys().hasOnly(['fonte', 'modoTeste', 'months', 'coordinates'])

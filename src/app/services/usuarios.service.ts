@@ -1,8 +1,8 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { EmailAuthProvider, browserSessionPersistence, createUserWithEmailAndPassword, indexedDBLocalPersistence, reauthenticateWithCredential, sendPasswordResetEmail,
-  setPersistence, signInWithEmailAndPassword, signOut, updatePassword } from 'firebase/auth';
-import { collection, doc, getDocFromServer, getDocs, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
-import { Papel, Usuario } from '../models/usuario.model';
+import { EmailAuthProvider, browserSessionPersistence, createUserWithEmailAndPassword, indexedDBLocalPersistence, reauthenticateWithCredential, sendEmailVerification, sendPasswordResetEmail,
+  setPersistence, signInWithEmailAndPassword, signOut, updatePassword, updateProfile } from 'firebase/auth';
+import { collection, deleteDoc, doc, getDocFromServer, getDocs, onSnapshot, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { DOMINIO, Papel, Pedido, Usuario, emailCorporativo } from '../models/usuario.model';
 import { FirebaseService, traduzir } from './firebase.service';
 
 const SEM_ACESSO = 'Seu e-mail ainda não tem acesso ao painel. Peça ao administrador.';
@@ -33,9 +33,44 @@ export class UsuariosService {
     try {
       const d = await getDocFromServer(doc(this.fb.db, 'users', this.fb.auth.currentUser!.uid)), u = d.data() as Usuario | undefined;
       if (u?.ativo) { this.atual.set({ ...u, uid: d.id }); return ''; }
+      const motivo = u ? SEM_ACESSO : await this.pedirAcesso();
+      await signOut(this.fb.auth);
+      return motivo;
     } catch (e) { if ((e as { code?: string }).code !== 'permission-denied') throw traduzir(e); }
     await signOut(this.fb.auth);
     return SEM_ACESSO;
+  }
+  /** Conta sem perfil: com o e-mail corporativo confirmado, registra o pedido de acesso. Devolve o aviso. */
+  private async pedirAcesso(): Promise<string> {
+    const eu = this.fb.auth.currentUser!, email = eu.email || '';
+    if (!emailCorporativo(email)) return SEM_ACESSO;
+    await eu.reload();
+    if (!eu.emailVerified) {
+      await sendEmailVerification(eu).catch((e) => console.warn(e)); // reenvios seguidos são limitados pelo Firebase
+      return `Falta confirmar o e-mail. Clique no link enviado para ${email} (confira o spam) e entre de novo.`;
+    }
+    await eu.getIdToken(true); // o banco só aceita o pedido com a confirmação dentro do token
+    const ref = doc(this.fb.db, 'accessRequests', eu.uid);
+    if (!(await getDocFromServer(ref)).exists()) {
+      const nome = (eu.displayName || '').trim();
+      await setDoc(ref, { nome: nome.length >= 2 ? nome.slice(0, 80) : email.split('@')[0], email, em: serverTimestamp() });
+    }
+    return 'Cadastro enviado. Aguarde a aprovação do administrador e entre de novo.';
+  }
+  /** Cria a conta da própria pessoa e envia o link de confirmação. O acesso só sai com a aprovação. */
+  async cadastrar(nome: string, email: string, senha: string): Promise<void> {
+    nome = nome.trim(); email = email.trim().toLowerCase();
+    if (nome.length < 2 || nome.length > 80) throw new Error('Digite o seu nome.');
+    if (!emailCorporativo(email)) throw new Error(`Use o seu e-mail corporativo (nome_usuario${DOMINIO}).`);
+    senhaOk(senha);
+    try {
+      await this.fb.comOutraInstancia(async (auth) => {
+        const { user } = await createUserWithEmailAndPassword(auth, email, senha);
+        await updateProfile(user, { displayName: nome });
+        await sendEmailVerification(user);
+        await signOut(auth);
+      });
+    } catch (e) { throw traduzir(e); }
   }
   aoPerderAcesso(fn: () => void): void {
     const eu = this.atual()!;
@@ -61,6 +96,23 @@ export class UsuariosService {
       const s = await getDocs(collection(this.fb.db, 'users'));
       return s.docs.map((d) => ({ ...(d.data() as Usuario), uid: d.id })).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
     } catch (e) { throw traduzir(e); }
+  }
+  async listarPedidos(): Promise<Pedido[]> {
+    try {
+      const s = await getDocs(collection(this.fb.db, 'accessRequests'));
+      return s.docs.map((d) => ({ uid: d.id, nome: String(d.data()['nome']), email: String(d.data()['email']) })).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    } catch (e) { throw traduzir(e); }
+  }
+  async aprovar({ uid, nome, email }: Pedido, papel: Papel): Promise<void> {
+    try {
+      const l = writeBatch(this.fb.db);
+      l.set(doc(this.fb.db, 'users', uid), { nome, email, papel, ativo: true });
+      l.delete(doc(this.fb.db, 'accessRequests', uid));
+      await l.commit();
+    } catch (e) { throw traduzir(e); }
+  }
+  async recusar(uid: string): Promise<void> {
+    try { await deleteDoc(doc(this.fb.db, 'accessRequests', uid)); } catch (e) { throw traduzir(e); }
   }
   async mudar(uid: string, d: { papel?: Papel; ativo?: boolean }): Promise<void> {
     try { await updateDoc(doc(this.fb.db, 'users', uid), d); } catch (e) { throw traduzir(e); }
