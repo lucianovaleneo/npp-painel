@@ -1,3 +1,4 @@
+import { UsuariosService } from '../../services/usuarios.service';
 import { Component, DestroyRef, ElementRef, afterRenderEffect, inject, signal, viewChild } from '@angular/core';
 import { ExportacaoController } from '../../controllers/exportacao.controller';
 import { ListaOrdensController } from '../../controllers/lista-ordens.controller';
@@ -12,6 +13,7 @@ import { Vazio } from '../componentes/vazio';
 
 @Component({ selector: 'app-lista-ordens', imports: [Icone, PIPES, SeloExecutor, SeloSituacao, Vazio], templateUrl: './lista-ordens.html', host: { style: 'display: contents' } })
 export class ListaOrdens {
+  readonly podeExportar = inject(UsuariosService).podeExportar;
   readonly c = inject(ListaOrdensController);
   readonly painel = inject(PainelController);
   readonly acoes = inject(OrdensController);

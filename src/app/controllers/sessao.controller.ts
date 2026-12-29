@@ -1,4 +1,5 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { areaDe } from '../models/usuario.model';
 import { BancoService } from '../services/banco.service';
 import { JanelaService } from '../services/janela.service';
 import { OrdensService } from '../services/ordens.service';
@@ -44,6 +45,7 @@ export class SessaoController {
       const motivo = await this.usuarios.carregarPerfil();
       if (motivo) { this.aviso.set(motivo); this.etapa.set('login'); return; }
       this.etapa.set('carregando');
+      this.ordens.area.set(areaDe(this.usuarios.atual()));
       this.ordens.carregar(await this.banco.abrir({
         ajustes: () => this.ordens.remontar(),
         coords: (c) => this.ordens.usarCoordenadas(c),
@@ -58,9 +60,10 @@ export class SessaoController {
   private avisarPedidos(): void {
     if (!this.usuarios.admin()) return;
     this.usuarios.listarPedidos().then((l) => {
-      if (l.length) this.toast.mostrar(l.length === 1 ? '1 cadastro aguardando aprovação' : `${l.length} cadastros aguardando aprovação`, 'Clique no seu nome, no menu, para aprovar.', 'warn');
+      if (l.length) this.toast.mostrar(l.length === 1 ? '1 cadastro aguardando aprovação' : `${l.length} cadastros aguardando aprovação`, 'Abra “Usuários e permissões”, no menu, para aprovar.', 'warn');
     }, (e) => console.warn(e));
   }
+  abrirUsuarios(): void { this.janelas.abrir('usuarios', null); }
   abrirConta(): void { this.janelas.abrir('conta', null); }
   async sair(): Promise<void> { await this.banco.esperar(); await this.usuarios.sair(); this.banco.recarregar(); }
 }

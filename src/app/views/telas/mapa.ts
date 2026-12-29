@@ -1,3 +1,4 @@
+import { UsuariosService } from '../../services/usuarios.service';
 import { Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, signal, untracked, viewChild } from '@angular/core';
 import { MapaController, PontoMapa, SELECAO, SITUACOES_MAPA } from '../../controllers/mapa.controller';
 import { OrdensController } from '../../controllers/ordens.controller';
@@ -14,6 +15,7 @@ import { Vazio } from '../componentes/vazio';
 
 @Component({ selector: 'app-mapa', imports: [Arrastar, CartaoOS, Escolha, Icone, PIPES, SeloSituacao, Vazio], templateUrl: './mapa.html', host: { style: 'display: contents' } })
 export class Mapa {
+  readonly podeExportar = inject(UsuariosService).podeExportar;
   readonly c = inject(MapaController);
   readonly acoes = inject(OrdensController);
   private readonly arraste = inject(ArrasteService);

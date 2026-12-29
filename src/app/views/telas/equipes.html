@@ -17,7 +17,7 @@
   </div>
   <div class="orders-toolbar">
     <div class="orders-toolbar__left"><span class="filters__label">Classificar por</span><app-escolha id="teamMetric" [opcoes]="metricas" [(valor)]="c.metrica" rotulo="Critério do ranking" /></div>
-    <div class="orders-toolbar__right"><button class="btn btn--ghost" (click)="exportacao.exportarEquipes('xlsx')"><svg icone="download"></svg>Exportar ranking (XLSX)</button></div>
+    <div class="orders-toolbar__right">@if (podeExportar()) {<button class="btn btn--ghost" (click)="exportacao.exportarEquipes('xlsx')"><svg icone="download"></svg>Exportar ranking (XLSX)</button>}</div>
   </div>
   <div class="kpis kpis--5">
     @for (k of c.kpis(); track k.rotulo) {<div class="kpi {{ k.classe }}"><div class="kpi__icon"><svg [icone]="k.icone"></svg></div><div class="kpi__label">{{ k.rotulo }}</div><div class="kpi__value">{{ k.valor }}</div><div class="kpi__foot">{{ k.nota }}</div></div>}

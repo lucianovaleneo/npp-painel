@@ -11,6 +11,7 @@ export interface Janelas {
   kml: null;
   importarBase: File;
   conta: null;
+  usuarios: null;
   regionais: null;
   turma: string;
 }

@@ -12,7 +12,7 @@ export class RegionaisController {
   private readonly ordens = inject(OrdensService);
   private readonly toast = inject(ToastService);
   private seq = 0;
-  private readonly nomes = (() => { const m = new Map<string, number>(); for (const r of this.ordens.lista()) if (r.regiao) m.set(r.regiao, (m.get(r.regiao) || 0) + 1); return m; })();
+  private readonly nomes = (() => { const m = new Map<string, number>(); for (const r of this.ordens.todas()) if (r.regiao) m.set(r.regiao, (m.get(r.regiao) || 0) + 1); return m; })();
   private readonly porChave = new Map([...this.nomes].map(([k, n]) => [chaveRegional(k), n]));
 
   readonly linhas = signal<Linha[]>(this.completar(this.ordens.regionais()));

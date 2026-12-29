@@ -18,8 +18,9 @@
     <div class="sidebar__section">Ações</div>
     <nav class="nav">
       <button class="nav__item" data-action="nova" (click)="nova()"><svg icone="plus"></svg><span class="nav__label">Nova ordem</span></button>
-      <button class="nav__item" (click)="exportacao.exportar()"><svg icone="download"></svg><span class="nav__label">Exportar CSV</span></button>
-      <button class="nav__item" title="Relatório: PRIORIDADE = SEM DIRECIONAMENTO e PLANO_QUALIDADE = SIM" (click)="exportacao.abrirSemDirecionamento()"><svg icone="file"></svg><span class="nav__label">Sem direcionamento</span></button>
+      @if (podeExportar()) {<button class="nav__item" (click)="exportacao.exportar()"><svg icone="download"></svg><span class="nav__label">Exportar CSV</span></button>}
+      @if (podeExportar()) {<button class="nav__item" title="Relatório: PRIORIDADE = SEM DIRECIONAMENTO e PLANO_QUALIDADE = SIM" (click)="exportacao.abrirSemDirecionamento()"><svg icone="file"></svg><span class="nav__label">Sem direcionamento</span></button>}
+      @if (admin()) {<button class="nav__item" (click)="sessao.abrirUsuarios()"><svg icone="user"></svg><span class="nav__label">Usuários e permissões</span></button>}
     </nav>
 
     <div class="sidebar__footer">
@@ -43,8 +44,8 @@
           <kbd>/</kbd>
         </label>
         @if (painel.tela() === 'visao-geral') {
-          <button class="btn btn--soft" id="btnZap" title="Gerar relatório por escrito da Visão geral para enviar por WhatsApp" (click)="abrirWhatsApp()"><svg icone="chat"></svg><span>WhatsApp</span></button>
-          @if (admin()) {
+          @if (podeExportar()) {<button class="btn btn--soft" id="btnZap" title="Gerar relatório por escrito da Visão geral para enviar por WhatsApp" (click)="abrirWhatsApp()"><svg icone="chat"></svg><span>WhatsApp</span></button>}
+          @if (podeImportar()) {
             <button class="btn btn--soft" id="btnBase" title="Selecionar um arquivo XLSX ou CSV: troca só as OS com prazo no mês atual" (click)="arquivo.click()"><svg icone="upload"></svg><span>Atualizar base</span></button>
             <input #arquivo type="file" accept=".xlsx,.xlsm,.csv" hidden aria-label="Arquivo da base (XLSX ou CSV)" (change)="importar(arquivo)">
           }

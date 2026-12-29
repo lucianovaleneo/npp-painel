@@ -1,9 +1,10 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Ajustes, BaseOS, Redistribuicao, ResumoMigracao, derivar, migrarAjustes, montarOrdens, semAjustes, valorNaBase } from '../models/base.model';
+import { Area, TUDO, naArea } from '../models/usuario.model';
 import { Coordenadas, Local, localDe, semCoordenadas } from '../models/coordenadas.model';
 import { CAMPOS_EDITAVEIS, Campo, DadosOrdem, Ordem, dadosDe, emBranco } from '../models/ordem.model';
 import { Linha, montarBase, contaNoTeste } from '../models/planilha.model';
-import { REGIONAIS_PADRAO, Regional, indiceRegionais } from '../models/regionais.model';
+import { REGIONAIS_PADRAO, Regional, SEM_SETOR, SEM_SUPER, chaveRegional, indiceRegionais } from '../models/regionais.model';
 import { BancoService, Carteira, DadosIniciais } from './banco.service';
 
 /**
@@ -21,7 +22,11 @@ export class OrdensService {
   private procuradas = new Set<string>();
 
   readonly base = signal<BaseOS>({ geradoEm: '', fonte: '', total: 0, campos: [], dic: [], cols: {} });
-  readonly lista = computed(() => [...this.mapa().values()]);
+  /** Todas as OS, sem o limite de área: para o que vale para a base inteira. */
+  readonly todas = computed(() => [...this.mapa().values()], { equal: () => false });
+  /** Área de quem está usando: as telas só recebem as OS dela. */
+  readonly area = signal<Area>(TUDO);
+  readonly lista = computed(() => { const a = this.area(), l = this.todas(); return a.campo === 'tudo' ? l : l.filter((r) => naArea(r, a)); });
   readonly coordenadas = signal<Coordenadas>(semCoordenadas());
   readonly regionais = signal<Regional[]>(REGIONAIS_PADRAO);
   private readonly indice = computed(() => indiceRegionais(this.regionais()));
@@ -29,6 +34,11 @@ export class OrdensService {
   get ajustes(): Readonly<Ajustes> { return this.ajustesAtuais; }
   obter(id: string): Ordem | undefined { return this.mapa().get(id); }
   local(r: Ordem): Local | null { return localDe(r, this.coordenadas()); }
+
+  naMinhaArea(regiao: string): boolean {
+    const r = this.indice().get(chaveRegional(regiao));
+    return naArea({ regiao, setor: r?.setor || SEM_SETOR, superint: r?.superintendencia || SEM_SUPER }, this.area());
+  }
 
   // ---------- carga ----------
   carregar(d: DadosIniciais): void {

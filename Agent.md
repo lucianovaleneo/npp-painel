@@ -178,7 +178,7 @@ Exemplo validado pelo usuário, no dia 21 de um mês de 31 dias: `581 ÷ ((946 �
 ### Filtros interligados
 Campos: Superintendência, Setor, REGIAO, TIPO_DEFEITO, RECURSO, RECURSO_EXECUTOR, PRIORIDADE, mais a busca de texto.
 
-**Superintendência** e **Setor** não existem na planilha: `derivar()` calcula `superint` e `setor` a partir da REGIAO (comparação sem acento nem maiúsculas). A tabela regional → setor → superintendência fica em `settings/regions`; enquanto ninguém salvar, vale `REGIONAIS_PADRAO` (14 regionais, todas em OESTE SUDOESTE, enviadas pelo usuário em foto). Só o administrador edita, em **Superintendência → Atribuir regionais** (janela `regionais`). Regional fora da tabela aparece como `SEM SUPERINTENDÊNCIA` / `SEM SETOR`. A aba `SUPERINTENDENCIA` da planilha traz a mesma tabela, mas o painel não a lê.
+**Superintendência** e **Setor** não existem na planilha: `derivar()` calcula `superint` e `setor` a partir da REGIAO (comparação sem acento nem maiúsculas). A tabela regional → setor → superintendência fica em `settings/regions`; enquanto ninguém salvar, vale `REGIONAIS_PADRAO` (14 regionais, todas em OESTE SUDOESTE, enviadas pelo usuário em foto). Edita quem tem a permissão `regionais`, em **Superintendência → Atribuir regionais** (janela `regionais`). Regional fora da tabela aparece como `SEM SUPERINTENDÊNCIA` / `SEM SETOR`. A aba `SUPERINTENDENCIA` da planilha traz a mesma tabela, mas o painel não a lê.
 - Dentro de um campo vale **OU**; entre campos vale **E**.
 - `opcoesDosFiltros()` calcula as opções de cada campo considerando todos os **outros** filtros, a busca e o período (nas telas que o usam).
 - Valor já selecionado continua visível mesmo com contagem 0.
@@ -265,7 +265,7 @@ NPP/
             ├── views/            V: componentes e templates
             │   ├── estrutura/    menu, topo, filtros e período
             │   ├── telas/        visao-geral, lista-ordens, servicos, equipes, calendario, mapa, login
-            │   ├── janelas/      as 11 janelas; janelas.ts escolhe qual abrir
+            │   ├── janelas/      as 12 janelas; janelas.ts escolhe qual abrir
             │   └── componentes/  peças comuns: ícone, pipes, moldura de janela, KPIs, mapa em canvas…
             ├── controllers/      C: estado das telas e ações; janelas/ tem um por janela
             ├── services/         Firebase, OS em memória, avisos, janelas; arquivos/ lê e grava XLSX, CSV, KML e PDF
@@ -307,10 +307,11 @@ Não há "redesenhar": mudou um `signal`, o Angular atualiza o que depende dele 
 
 | Coleção | Conteúdo |
 |---|---|
-| `users/{uid}` | nome, e-mail, papel e se está ativo |
+| `users/{uid}` | nome, e-mail, cargo (`papel`), área e se está ativo |
 | `accessRequests/{uid}` | cadastro feito pela própria pessoa, esperando aprovação: nome, e-mail e data |
 | `settings/current` | fonte, `modoTeste`, `months` (resumo em uso de cada mês) e `coordinates` |
 | `settings/regions` | regional → setor → superintendência |
+| `settings/permissions` | permissões de cada cargo |
 | `workOrders/{OS_PRAZO_resumo}` | **uma linha da planilha por documento**, com os nomes das colunas, mais `month` e `importedAt` |
 | `workOrderSnapshots/{id}/parts/{n}` | as mesmas linhas de um mês em JSON compactado |
 | `adjustments/{AAAA-MM_0..7 ou u0..u19}` | agendamentos e edições: `itens.{idDaOS}` = JSON |
@@ -322,8 +323,11 @@ Não há "redesenhar": mudou um `signal`, o Angular atualiza o que depende dele 
 - **Cota diária gratuita:** 20 mil gravações, 20 mil exclusões e 50 mil leituras; volta de madrugada. Importar o mês gasta cerca de 3.500 gravações e 3.500 leituras. Os índices de `workOrders` são limitados em `firestore.indexes.json` para economizar espaço.
 - **`trocarMes`:** apaga os documentos do mês que não estão no arquivo, regrava os demais por inteiro, cria o resumo novo e só no fim muda `settings/current`. Se falhar antes disso, o painel continua com o mês anterior; importar de novo resolve. Os outros painéis abertos recarregam.
 - Ajustes: grava **só as OS que mudaram**. As mudanças dos outros chegam em tempo real (`onSnapshot`) e esperam se houver um arrasto em andamento. Se duas pessoas mudam a mesma OS, vale a última gravação. Sem conexão, o SDK reenvia sozinho enquanto a página estiver aberta.
-- **Perfis:** `admin`, `editor` (Programador), `leitura`. Quem decide é o `firestore.rules`; `OrdensController.bloqueado()` só avisa antes. Criar conta no Authentication não dá acesso: é preciso ter `users/{uid}` ativo, criado por um administrador.
-- **Autocadastro:** na tela de login, a pessoa cria a conta com e-mail `@neoenergia.com` (`emailCorporativo`) e confirma pelo link recebido. No primeiro login com o e-mail confirmado nasce o pedido em `accessRequests`. O administrador aprova, escolhendo o perfil, ou recusa, na janela da conta; é avisado ao entrar no painel. O `firestore.rules` repete a regra do domínio e exige o e-mail confirmado. Recusar apaga só o pedido (a conta continua no Authentication, sem acesso, e pode pedir de novo). O cadastro manual pelo administrador continua, para qualquer domínio. Ninguém muda o próprio perfil, para sempre sobrar um administrador.
+- **Cargos:** `admin` (tudo, sem restrição), `superintendente`, `gerente`, `supervisor`, `tecnico`, `analista` (`models/usuario.model.ts`). `editor` e `leitura` são os perfis antigos: valem como antes, com a base toda, até o administrador escolher o cargo de cada pessoa (decisão do usuário, 28/12/2026). Não se atribuem a ninguém novo.
+- **Permissões por cargo:** `editar`, `exportar`, `importar` (base e coordenadas; inclui `editar`) e `regionais`, marcadas pelo administrador e gravadas em `settings/permissions`. Sem o documento vale `PERMISSOES_PADRAO` (superintendente e gerente exportam; supervisor e analista editam e exportam; técnico só consulta), repetido no `firestore.rules`: **mudou um, mude o outro**. Só o administrador cuida de usuários e permissões. `exportar` só esconde botões: quem consulta já tem os dados.
+- **Área:** `users/{uid}.area = {campo: tudo|superint|setor|regiao, valores}`. `OrdensService.lista` entrega só as OS da área; `todas` é a base inteira. **É um filtro de tela, não uma barreira de segurança:** o banco entrega a base toda a qualquer usuário ativo (os resumos são por mês). `importar` e `regionais` valem para a base inteira.
+- Quem decide o que se grava é o `firestore.rules`; a tela só esconde e avisa antes. Mudou o cargo, a área ou a permissão de alguém, o painel aberto dessa pessoa recarrega. Criar conta no Authentication não dá acesso: é preciso ter `users/{uid}` ativo, criado por um administrador.
+- **Autocadastro:** na tela de login, a pessoa cria a conta com e-mail `@neoenergia.com` (`emailCorporativo`) e confirma pelo link recebido. No primeiro login com o e-mail confirmado nasce o pedido em `accessRequests`. O administrador aprova, escolhendo cargo e área, ou recusa, em **Usuários e permissões** (janela `usuarios`, no menu); é avisado ao entrar no painel. O `firestore.rules` repete a regra do domínio e exige o e-mail confirmado. Recusar apaga só o pedido (a conta continua no Authentication, sem acesso, e pode pedir de novo). O cadastro manual pelo administrador continua, para qualquer domínio. Ninguém muda o próprio perfil, para sempre sobrar um administrador.
 - A chave em `environments/firebase.ts` é pública por natureza. **Nunca** versione chave de conta de serviço.
 
 ### Receitas
@@ -374,7 +378,7 @@ Visual inspirado na Neoenergia: verdes da marca, superfícies claras, cantos arr
 | `_modal` | janelas, gaveta do dia, formulário, redistribuição, importação, WhatsApp |
 | `_teams` | pódio, ranking e detalhe da turma |
 | `_mapa` | mapa, calendário lateral e seleção |
-| `_login` | login, conta e perfil só leitura |
+| `_login` | login, conta, usuários e permissões, e tela sem edição |
 
 Padrões: nomes BEM (`bloco__parte--variação`), estados com `is-*`, reaproveitar componentes antes de criar. Textos diretos, números em pt-BR (`1.234,5`) e datas `dd/mm/aaaa`. Gráficos são SVG ou HTML/CSS próprios, sem biblioteca.
 
@@ -391,7 +395,7 @@ Padrões: nomes BEM (`bloco__parte--variação`), estados com `is-*`, reaproveit
 | **Calendário** | mapa de calor, gaveta do dia, arrastar e soltar, painel "OS para agendar" |
 | **Redistribuir mês / Resetar** | ver seção 4 |
 | **Mapa** | OS por local, seleção por área, arrastar até o dia, KML e importação de coordenadas |
-| **Login e usuários** | perfis, troca de senha e ajustes do modo local levados ao banco |
+| **Login e usuários** | autocadastro, aprovação, cargos, permissões, área e senhas |
 | **Relatório PDF** | mês exibido, com filtros, calendário e lista de OS opcional |
 | **WhatsApp** | texto da Visão geral, completo ou resumido, com seções à escolha e edição |
 | **Atualizar base** | importa XLSX/CSV, troca só o mês atual, religa os ajustes e permite voltar ao que era antes |
@@ -449,7 +453,7 @@ Os extratores exigem `pip install pandas openpyxl`.
 
 1. `npm test` e `npm run build`. Os testes usam a base real de `data/ordens.js` com a data fixa em 25/12/2026 e cobrem meta, filtros, ranking, HE, programação, redistribuição, reset, troca de base, coordenadas e arquivos. **Regra nova entra com teste.**
 2. **No navegador, sempre no emulador, nunca no projeto real:** `npm run emulador`; depois `EMULADOR=1 SENHA_TESTE=… node scripts/firebase.mjs admin a@teste.com "Teste"`, `EMULADOR=1 node scripts/firebase.mjs orders 2026-08 2026-12` e `EMULADOR=1 npm run installations`; `npm start` e abra `http://127.0.0.1:8791/?emulador=1`. **Sem `?emulador=1`, o painel local usa o banco real.**
-3. Mudou `firestore.rules`? Teste cada perfil, inclusive conta sem `users/{uid}` e sem login.
+3. Mudou `firestore.rules`? Teste cada cargo, inclusive conta sem `users/{uid}` e sem login.
 4. Abrir as telas afetadas, também recarregando direto no endereço delas, e ver o console.
 5. **Conferir os números com a planilha** em pandas, de forma independente do código. Lembre-se do modo de teste ao comparar.
 6. Testar com e sem filtros, em OS e em Serviços, e o "Desfazer".

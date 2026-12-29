@@ -2,7 +2,7 @@
   <app-kpis class="kpis--4" [kpis]="c.kpis()" />
   <div class="orders-toolbar">
     <div class="orders-toolbar__left"><span class="filters__label">Ordenar</span><app-escolha [opcoes]="ordens" [(valor)]="c.ordem" rotulo="Ordenar serviços" /></div>
-    <div class="orders-toolbar__right"><span class="tag">{{ c.todos().length | n }} serviços</span><button class="btn btn--ghost" (click)="exportacao.exportar()"><svg icone="download"></svg>Exportar serviços</button></div>
+    <div class="orders-toolbar__right"><span class="tag">{{ c.todos().length | n }} serviços</span>@if (podeExportar()) {<button class="btn btn--ghost" (click)="exportacao.exportar()"><svg icone="download"></svg>Exportar serviços</button>}</div>
   </div>
   <div class="table-card">
     <div class="table-wrap">

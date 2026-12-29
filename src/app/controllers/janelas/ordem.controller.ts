@@ -103,6 +103,11 @@ export class OrdemController {
         : `Programe até ${fmtD(d.prazo < HOJE ? MES_ATE : d.prazo)}.`, 'warn');
       return false;
     }
+    if (!this.ordens.naMinhaArea(d.regiao)) {
+      this.invalidos.set(new Set(['regiao']));
+      this.toast.mostrar('Fora da sua área', `A região ${d.regiao} não está na área do seu usuário.`, 'warn');
+      return false;
+    }
     if (d.status !== 'EXECUTADO') d.exec = '';
     const r = this.ordens.salvar(d, this.ordem?.id);
     this.toast.mostrar(this.ordem ? 'Ordem atualizada' : 'Ordem criada', `${r.os} · ${fmtD(diaDe(r))}`);

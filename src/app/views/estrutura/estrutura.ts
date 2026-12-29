@@ -51,6 +51,8 @@ export class Estrutura {
   readonly recolhido = signal(false);
   readonly menuAberto = signal(false);
   readonly admin = this.usuarios.admin;
+  readonly podeExportar = this.usuarios.podeExportar;
+  readonly podeImportar = this.usuarios.podeImportar;
   readonly fonte = computed(() => { const b = this.ordens.base(); return { nome: `${b.fonte} · ${b.aba || 'BASE_PCP_CARTEIRA'}`, data: `Importado em ${fmtD(b.geradoEm.slice(0, 10))}${b.teste ? ` · MODO TESTE: ${b.teste}` : ''}` }; });
   readonly estado = computed(() => ({ salvo: 'Tudo salvo', salvando: 'Salvando…', erro: 'Sem conexão. Tentando de novo…', recusado: 'Não foi salvo' })[this.sessao.estado()]);
   readonly buscar = adiar((q: string) => this.painel.buscar(q), 220);

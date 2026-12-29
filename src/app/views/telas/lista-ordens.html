@@ -8,7 +8,7 @@
       @if (c.periodo(); as p) {<span class="range-chip"><svg icone="calendar"></svg><span>{{ p }}</span><button aria-label="Remover filtro de período" (click)="c.tirarPeriodo()">✕</button></span>}
     </div>
     <div class="orders-toolbar__right">
-      <button class="btn btn--ghost" (click)="exportacao.exportar()"><svg icone="download"></svg>Exportar</button>
+      @if (podeExportar()) {<button class="btn btn--ghost" (click)="exportacao.exportar()"><svg icone="download"></svg>Exportar</button>}
       <button class="btn btn--primary" data-action="nova" (click)="acoes.nova()"><svg icone="plus"></svg>Nova OS</button>
     </div>
   </div>

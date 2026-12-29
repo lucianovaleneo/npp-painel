@@ -45,4 +45,15 @@
   .btn { justify-self: start; }
   @include down($bp-sm) { grid-template-columns: 1fr; }
 }
+.modal__box--usuarios { width: min(1000px, 100%); }
+.modal__box--usuarios .conta-u > div:first-child { flex-basis: 100%; }
+.acesso { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px; }
+.acesso__area {
+  summary { cursor: pointer; padding: 7px 10px; border: 1px solid $ink-100; border-radius: 8px; font-size: 12.5px; max-width: 220px; }
+  div { display: grid; gap: 4px; max-height: 170px; overflow: auto; margin-top: 4px; padding: 8px 10px; border: 1px solid $ink-100; border-radius: 8px; font-size: 12.5px; }
+  label { display: flex; align-items: center; gap: 6px; }
+  input[type='checkbox'] { height: auto; margin: 0; }
+}
+.permissoes { overflow-x: auto; margin-bottom: 10px; td:not(:first-child), th:not(:first-child) { text-align: center; } }
+
 .so-leitura { [data-action="nova"], [data-add], [data-act="done"], [data-done-all], #btnRedistribuir, #btnResetRedist { display: none; } }

@@ -10,12 +10,13 @@ import { JanelaRegionais } from './regionais';
 import { JanelaResetar } from './resetar';
 import { JanelaSemDirecionamento } from './sem-direcionamento';
 import { JanelaTurma } from './turma';
+import { JanelaUsuarios } from './usuarios';
 import { JanelaWhatsApp } from './whatsapp';
 
 /** Escolhe o componente de cada janela aberta. Cada um é baixado só no primeiro uso. */
 @Component({
   selector: 'app-janelas',
-  imports: [JanelaConta, JanelaImportarBase, JanelaKml, JanelaOrdem, JanelaPdf, JanelaRedistribuir, JanelaRegionais, JanelaResetar, JanelaSemDirecionamento, JanelaTurma, JanelaWhatsApp],
+  imports: [JanelaConta, JanelaImportarBase, JanelaKml, JanelaOrdem, JanelaPdf, JanelaRedistribuir, JanelaRegionais, JanelaResetar, JanelaSemDirecionamento, JanelaTurma, JanelaUsuarios, JanelaWhatsApp],
   template: `@for (j of janelas.pilha(); track j.n) {
     @switch (j.nome) {
       @case ('ordem') { @defer (on immediate) {<app-janela-ordem [j]="de(j, 'ordem')" />} }
@@ -27,6 +28,7 @@ import { JanelaWhatsApp } from './whatsapp';
       @case ('kml') { @defer (on immediate) {<app-janela-kml [j]="j" />} }
       @case ('importarBase') { @defer (on immediate) {<app-janela-importar-base [j]="de(j, 'importarBase')" />} }
       @case ('conta') { @defer (on immediate) {<app-janela-conta [j]="j" />} }
+      @case ('usuarios') { @defer (on immediate) {<app-janela-usuarios [j]="j" />} }
       @case ('regionais') { @defer (on immediate) {<app-janela-regionais [j]="j" />} }
       @case ('turma') { @defer (on immediate) {<app-janela-turma [j]="de(j, 'turma')" />} }
     }

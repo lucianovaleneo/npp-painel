@@ -6,11 +6,11 @@
     </div>
     <div class="orders-toolbar__right">
       <button class="btn" [class.btn--soft]="c.modoArea()" [class.btn--ghost]="!c.modoArea()" [attr.aria-pressed]="c.modoArea()" title="Desenhe um retângulo no mapa (ou segure Shift e arraste)" (click)="c.modoArea.set(!c.modoArea())"><svg icone="area"></svg>Selecionar área</button>
-      @if (c.admin()) {
+      @if (c.podeImportar()) {
         <button class="btn btn--ghost" title="Importar um JSON com coordenadas que ainda não estão no banco" (click)="arquivo.click()"><svg icone="upload"></svg>Importar coordenadas</button>
         <input #arquivo type="file" accept=".json,.geojson" hidden aria-label="Arquivo JSON de coordenadas" (change)="importar(arquivo)">
       }
-      <button class="btn btn--primary" (click)="c.abrirKml()"><svg icone="download"></svg>Gerar KML</button>
+      @if (podeExportar()) {<button class="btn btn--primary" (click)="c.abrirKml()"><svg icone="download"></svg>Gerar KML</button>}
     </div>
   </div>
   <div class="mapa-layout">

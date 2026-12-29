@@ -10,7 +10,7 @@
       <div class="legend"><span><i style="background: #00843D"></i>Executadas</span><span><i style="background: #E0A21A"></i>Pendentes</span><span><i style="background: #D7263D"></i>Atrasadas</span></div>
       <button class="btn btn--soft" id="btnRedistribuir" [disabled]="!c.alcancaMesAtual()" [title]="c.alcancaMesAtual() ? 'Distribuir as OS pendentes com prazo no mês atual pelos dias do mês atual' : c.motivoDesativado" (click)="c.redistribuir()"><svg icone="shuffle"></svg>Redistribuir mês</button>
       <button class="btn btn--ghost" id="btnResetRedist" [disabled]="!c.alcancaMesAtual()" [title]="c.alcancaMesAtual() ? 'Desfazer a redistribuição do mês atual' : c.motivoDesativado" (click)="c.resetar()"><svg icone="undo"></svg>Resetar</button>
-      <button class="btn btn--ghost" title="Gerar relatório em PDF do mês exibido, com os filtros aplicados" (click)="c.relatorio()"><svg icone="file"></svg>Relatório PDF</button>
+      @if (podeExportar()) {<button class="btn btn--ghost" title="Gerar relatório em PDF do mês exibido, com os filtros aplicados" (click)="c.relatorio()"><svg icone="file"></svg>Relatório PDF</button>}
       <button class="btn btn--primary" data-action="nova" (click)="acoes.nova(c.dia())"><svg icone="plus"></svg>Agendar OS</button>
     </div>
   </div>

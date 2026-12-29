@@ -24,7 +24,7 @@ import { PIPES } from '../componentes/pipes';
           <div class="ms__empty">{{ opcoes().length ? 'Nada encontrado nesta busca' : 'Nenhuma opção disponível com os filtros atuais' }}</div>
         }
       </div>
-      @if (def().chave === 'superint' && admin()) {<button type="button" class="ms__extra" (click)="aberto.set(false); abrirRegionais()"><svg icone="edit"></svg>Atribuir regionais</button>}
+      @if (def().chave === 'superint' && podeRegionais()) {<button type="button" class="ms__extra" (click)="aberto.set(false); abrirRegionais()"><svg icone="edit"></svg>Atribuir regionais</button>}
     </div>`,
   host: { class: 'ms', '[class.is-open]': 'aberto()', '[class.is-set]': 'valores().length > 0', '[title]': "valores().join(', ') || def().todos", '(document:mousedown)': 'fora($event)', '(keydown.escape)': 'escapar($event)' },
 })
@@ -35,7 +35,7 @@ export class Filtro {
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly campo = viewChild.required<ElementRef<HTMLInputElement>>('campo');
   private readonly botao = viewChild.required<ElementRef<HTMLButtonElement>>('botao');
-  readonly admin = inject(UsuariosService).admin;
+  readonly podeRegionais = inject(UsuariosService).podeRegionais;
   readonly aberto = signal(false);
   readonly busca = signal('');
 

@@ -2,21 +2,27 @@ rules_version = '2';
 // Ter uma conta no Authentication não basta: só entra quem tem users/{uid} ativo, criado por um administrador.
 service cloud.firestore {
   match /databases/{db}/documents {
-    function perfil(papeis) {
-      let u = get(/databases/$(db)/documents/users/$(request.auth.uid)).data;
-      return u.ativo == true && u.papel in papeis;
+    function usuario() { return get(/databases/$(db)/documents/users/$(request.auth.uid)).data; }
+    // perfis antigos (editor, leitura) valem até o administrador escolher o cargo; o padrão repete src/app/models/usuario.model.ts
+    function permissoes(papel) {
+      return papel == 'editor' ? ['editar', 'exportar'] : papel == 'leitura' ? ['exportar']
+        : exists(/databases/$(db)/documents/settings/permissions) ? get(/databases/$(db)/documents/settings/permissions).data.cargos.get(papel, [])
+        : {'superintendente': ['exportar'], 'gerente': ['exportar'], 'supervisor': ['editar', 'exportar'], 'analista': ['editar', 'exportar'], 'tecnico': []}.get(papel, []);
     }
-    function le() { return request.auth != null && perfil(['admin', 'editor', 'leitura']); }
-    function edita() { return request.auth != null && perfil(['admin', 'editor']); }
-    function admin() { return request.auth != null && perfil(['admin']); }
+    function pode(p) { return request.auth != null && usuario().ativo == true && (usuario().papel == 'admin' || p in permissoes(usuario().papel)); }
+    function le() { return request.auth != null && usuario().ativo == true; }
+    function admin() { return request.auth != null && usuario().ativo == true && usuario().papel == 'admin'; }
+    function edita() { return pode('editar'); }
+    function importa() { return pode('importar'); }
     function assinado() { return request.resource.data.por == request.auth.uid && request.resource.data.em == request.time; }
 
     match /users/{uid} {
       function valido() {
         let d = request.resource.data;
-        return d.keys().hasOnly(['nome', 'email', 'papel', 'ativo']) && d.keys().hasAll(['nome', 'email', 'papel', 'ativo'])
+        return d.keys().hasOnly(['nome', 'email', 'papel', 'ativo', 'area']) && d.keys().hasAll(['nome', 'email', 'papel', 'ativo'])
           && d.nome is string && d.nome.size() >= 2 && d.nome.size() <= 80 && d.email is string && d.email.size() <= 200
-          && d.papel in ['admin', 'editor', 'leitura'] && d.ativo is bool;
+          && d.papel in ['admin', 'superintendente', 'gerente', 'supervisor', 'tecnico', 'analista', 'editor', 'leitura'] && d.ativo is bool
+          && (!('area' in d) || (d.area.keys().hasOnly(['campo', 'valores']) && d.area.campo in ['tudo', 'superint', 'setor', 'regiao'] && d.area.valores is list && d.area.valores.size() <= 200));
       }
       allow get: if request.auth != null && (request.auth.uid == uid || admin());
       allow list: if admin();
@@ -40,30 +46,35 @@ service cloud.firestore {
     }
     match /settings/current {
       allow get: if le();
-      allow update: if admin() && request.resource.data.keys().hasOnly(['fonte', 'modoTeste', 'months', 'coordinates'])
+      allow update: if importa() && request.resource.data.keys().hasOnly(['fonte', 'modoTeste', 'months', 'coordinates'])
         && request.resource.data.months is map && request.resource.data.modoTeste is bool;
     }
     match /settings/regions {
       allow get: if le();
-      allow create, update: if admin() && assinado() && request.resource.data.keys().hasOnly(['itens', 'por', 'em'])
+      allow create, update: if pode('regionais') && assinado() && request.resource.data.keys().hasOnly(['itens', 'por', 'em'])
         && request.resource.data.itens is list && request.resource.data.itens.size() <= 500;
     }
-    // uma linha da planilha por documento; só a importação do administrador muda
+    match /settings/permissions {
+      allow get: if le();
+      allow create, update: if admin() && assinado() && request.resource.data.keys().hasOnly(['cargos', 'por', 'em'])
+        && request.resource.data.cargos.keys().hasOnly(['superintendente', 'gerente', 'supervisor', 'tecnico', 'analista']);
+    }
+    // uma linha da planilha por documento; só quem atualiza a base muda
     match /workOrders/{id} {
       allow read: if le();
-      allow create, update: if admin() && request.resource.data.month is string && request.resource.data.OS_CORRECAO is string && request.resource.data.importedAt == request.time;
-      allow delete: if admin();
+      allow create, update: if importa() && request.resource.data.month is string && request.resource.data.OS_CORRECAO is string && request.resource.data.importedAt == request.time;
+      allow delete: if importa();
     }
     function resumo() { return request.resource.data.keys().hasOnly(['dados']) && request.resource.data.dados is bytes; }
     match /workOrderSnapshots/{id}/parts/{n} {
       allow read: if le();
-      allow create: if admin() && resumo();
-      allow delete: if admin();
+      allow create: if importa() && resumo();
+      allow delete: if importa();
     }
     match /coordinates/{id}/parts/{n} {
       allow read: if le();
-      allow create: if admin() && resumo();
-      allow delete: if admin();
+      allow create: if importa() && resumo();
+      allow delete: if importa();
     }
     match /adjustments/{g} {
       allow read: if le();

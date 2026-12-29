@@ -18,10 +18,10 @@ export class OrdensController {
   private readonly janelas = inject(JanelaService);
   private readonly painel = inject(PainelController);
 
-  /** Perfil "só leitura". O banco também recusa (firestore.rules); aqui é só para avisar antes. */
+  /** Cargo sem permissão de editar. O banco também recusa (firestore.rules); aqui é só para avisar antes. */
   bloqueado(): boolean {
     if (this.usuarios.podeEditar()) return false;
-    this.toast.mostrar('Só leitura', 'Seu perfil não permite alterar ordens.', 'warn');
+    this.toast.mostrar('Sem permissão', 'Seu cargo não permite alterar ordens.', 'warn');
     return true;
   }
   abrir(id: string): void { this.janelas.abrir('ordem', { id }); }

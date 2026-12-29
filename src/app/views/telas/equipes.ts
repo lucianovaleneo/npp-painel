@@ -1,3 +1,4 @@
+import { UsuariosService } from '../../services/usuarios.service';
 import { Component, inject } from '@angular/core';
 import { EquipesController } from '../../controllers/equipes.controller';
 import { ExportacaoController } from '../../controllers/exportacao.controller';
@@ -9,6 +10,7 @@ import { Vazio } from '../componentes/vazio';
 
 @Component({ selector: 'app-equipes', imports: [Escolha, Icone, PIPES, Vazio], templateUrl: './equipes.html', host: { style: 'display: contents' } })
 export class Equipes {
+  readonly podeExportar = inject(UsuariosService).podeExportar;
   readonly c = inject(EquipesController);
   readonly exportacao = inject(ExportacaoController);
   readonly atalhos = ATALHOS_EQUIPE;

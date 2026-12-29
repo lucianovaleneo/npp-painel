@@ -27,7 +27,7 @@ export class MapaController {
   private readonly toast = inject(ToastService);
 
   readonly podeEditar = this.usuarios.podeEditar;
-  readonly admin = this.usuarios.admin;
+  readonly podeImportar = this.usuarios.podeImportar;
   readonly sit = signal<SituacaoMapa>('pend');
   private readonly escolhidas = signal<ReadonlySet<string>>(new Set());
   readonly modoArea = signal(false);

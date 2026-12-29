@@ -1,41 +1,5 @@
 @if (c.eu(); as eu) {
 <app-janela [j]="j()" icone="user" classe="modal__box--conta" [titulo]="eu.nome" [sub]="eu.email + ' · ' + papeis[eu.papel]">
-  @if (c.admin()) {
-    @if (c.pedidos().length) {
-      <h4 class="conta-h">Aguardando aprovação ({{ c.pedidos().length }})</h4>
-      <div class="conta-lista">
-        @for (p of c.pedidos(); track p.uid) {
-          <div class="conta-u">
-            <div><strong>{{ p.nome }}</strong><small>{{ p.email }}</small></div>
-            <select #pp [attr.aria-label]="'Perfil de ' + p.nome" [disabled]="c.ocupado()"><option value="leitura">Só leitura</option><option value="editor">Programador</option><option value="admin">Administrador</option></select>
-            <button type="button" class="btn btn--primary btn--sm" [disabled]="c.ocupado()" (click)="c.aprovar(p, papel(pp.value))">Aprovar</button>
-            <button type="button" class="btn btn--ghost btn--sm" [disabled]="c.ocupado()" (click)="c.recusar(p)">Recusar</button>
-          </div>
-        }
-      </div>
-    }
-    <h4 class="conta-h">Usuários</h4>
-    <div class="conta-lista">
-      @for (u of c.lista(); track u.uid) {
-        <div class="conta-u" [class.is-off]="!u.ativo">
-          <div><strong>{{ u.nome }}{{ u.uid === eu.uid ? ' (você)' : '' }}</strong><small>{{ u.email }}{{ u.ativo ? '' : ' · desativado' }}</small></div>
-          <select #p [attr.aria-label]="'Perfil de ' + u.nome" [disabled]="u.uid === eu.uid || c.ocupado()" (change)="c.mudar(u, { papel: papel(p.value) })">@for (o of lista; track o[0]) {<option [value]="o[0]" [selected]="o[0] === u.papel">{{ o[1] }}</option>}</select>
-          @if (u.uid !== eu.uid) {
-            <button type="button" class="btn btn--ghost btn--sm" title="Envia um e-mail para a pessoa criar outra senha" [disabled]="c.ocupado()" (click)="c.redefinirSenha(u)">Redefinir senha</button>
-            <button type="button" class="btn btn--ghost btn--sm" [disabled]="c.ocupado()" (click)="c.mudar(u, { ativo: !u.ativo })">{{ u.ativo ? 'Desativar' : 'Reativar' }}</button>
-          }
-        </div>
-      }
-    </div>
-    <form #novo class="conta-form" novalidate (submit)="$event.preventDefault(); criar(novo, nome.value, email.value, senha.value, perfil.value)">
-      <div class="field"><label for="ctNome">Nome</label><input #nome id="ctNome" type="text" autocomplete="off"></div>
-      <div class="field"><label for="ctEmail">E-mail</label><input #email id="ctEmail" type="email" autocomplete="off"></div>
-      <div class="field"><label for="ctNova">Senha inicial</label><input #senha id="ctNova" type="password" autocomplete="new-password"></div>
-      <div class="field"><label for="ctPapel">Perfil</label><select #perfil id="ctPapel"><option value="editor">Programador</option><option value="leitura">Só leitura</option><option value="admin">Administrador</option></select></div>
-      <button class="btn btn--primary btn--sm" type="submit" [disabled]="c.ocupado()"><svg icone="plus"></svg>Adicionar</button>
-    </form>
-    <p class="redist__note"><svg icone="info"></svg><span><b>Programador</b> agenda e edita. <b>Só leitura</b> consulta e exporta. <b>Administrador</b> também troca a base, importa coordenadas, atribui regionais e cuida dos usuários.</span></p>
-  }
   <h4 class="conta-h">Trocar minha senha</h4>
   <form #troca class="conta-form conta-form--senha" novalidate (submit)="$event.preventDefault(); trocar(troca, atual.value, nova.value)">
     <div class="field"><label for="ctAtual">Senha atual</label><input #atual id="ctAtual" type="password" autocomplete="current-password"></div>

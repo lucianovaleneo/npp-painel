@@ -1,3 +1,4 @@
+import { UsuariosService } from '../../services/usuarios.service';
 import { Component, OnDestroy, inject, signal } from '@angular/core';
 import { CalendarioController } from '../../controllers/calendario.controller';
 import { OrdensController } from '../../controllers/ordens.controller';
@@ -13,6 +14,7 @@ import { Vazio } from '../componentes/vazio';
 
 @Component({ selector: 'app-calendario', imports: [Arrastar, CartaoOS, Escolha, Icone, PIPES, SeloExecutor, SeloSituacao, Vazio], templateUrl: './calendario.html', host: { style: 'display: contents' } })
 export class Calendario implements OnDestroy {
+  readonly podeExportar = inject(UsuariosService).podeExportar;
   readonly c = inject(CalendarioController);
   readonly acoes = inject(OrdensController);
   private readonly arraste = inject(ArrasteService);
