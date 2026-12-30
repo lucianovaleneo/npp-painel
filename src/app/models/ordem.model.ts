@@ -54,3 +54,6 @@ export const COLUNAS_PLANILHA: [string, Campo | 'dataExec'][] = [
   ['TURMA_EXECUTORA', 'turma'], ['UCS', 'ucs'], ['CLASE_UCS', 'classeucs'], ['RECURSO_REAL', 'recreal'],
   ['PLANO_QUALIDADE', 'planoqual'], ['ESCALA', 'escala'], ['PLACA', 'placa'], ['OBSERVACAO_PAINEL', 'obs'],
 ];
+
+/** NOME e NOMEPD são a mesma turma. A linha mantém o que veio da planilha; o nome único vale nos agrupamentos. */
+export const nomeDaTurma = (t: string) => t.replace(/(\d[A-Z]?)\s*PD$/i, '$1');

@@ -1,6 +1,6 @@
 import { lerIso, primeiroDia, somarDias, ultimoDia } from '../util/datas';
 import { NI, fmtH, fmtQ, num } from '../util/formato';
-import { Ordem, executada } from './ordem.model';
+import { Ordem, executada, nomeDaTurma } from './ordem.model';
 
 export type Metrica = 'n' | 'q' | 'h';
 export const METRICAS: Record<Metrica, [titulo: string, unidade: string]> = { n: ['OS executadas', 'OS'], q: ['Serviços executados', 'serviços'], h: ['HH executado', 'HH'] };
@@ -36,7 +36,10 @@ export const heDe = (escala: string, dias: Iterable<string>) => (escala ? [...di
 export const fmtHE = (v: number | null | undefined) => (v == null ? '—' : fmtH(v));
 export function escalasPorTurma(lista: Ordem[]): Map<string, string> {
   const m = new Map<string, string>();
-  for (const r of lista) if (r.turma && r.escala && !m.has(r.turma)) m.set(r.turma, r.escala);
+  for (const r of lista) {
+    const t = nomeDaTurma(r.turma);
+    if (t && r.escala && !m.has(t)) m.set(t, r.escala);
+  }
   return m;
 }
 
@@ -49,8 +52,9 @@ export function classificar(execs: Ordem[], de: string, ate: string, metrica: Me
   for (const r of execs) {
     if (r.exec < de || r.exec > ate) continue;
     if (!r.turma) { semTurma++; continue; }
-    let g = m.get(r.turma);
-    if (!g) m.set(r.turma, (g = { turma: r.turma, n: 0, q: 0, h: 0, dias: new Set(), alims: new Set(), regs: new Map(), itens: [], escala: escalas.get(r.turma) || '', he: null, regiao: '' }));
+    const turma = nomeDaTurma(r.turma);
+    let g = m.get(turma);
+    if (!g) m.set(turma, (g = { turma, n: 0, q: 0, h: 0, dias: new Set(), alims: new Set(), regs: new Map(), itens: [], escala: escalas.get(turma) || '', he: null, regiao: '' }));
     g.n++; g.q += num(r.qtd); g.h += num(r.hh); g.dias.add(r.exec); g.alims.add(r.alim); g.regs.set(r.regiao, (g.regs.get(r.regiao) || 0) + 1); g.itens.push(r);
   }
   for (const g of m.values()) { g.he = heDe(g.escala, g.dias); g.regiao = [...g.regs].sort((a, b) => b[1] - a[1])[0][0] || NI; }

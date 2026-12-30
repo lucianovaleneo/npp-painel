@@ -1,6 +1,6 @@
 import { HOJE, diasEntre, fmtD, somarDias } from '../util/datas';
 import { NI, num } from '../util/formato';
-import { Ordem, atrasada, executada } from './ordem.model';
+import { Ordem, atrasada, executada, nomeDaTurma } from './ordem.model';
 import { Periodo, mesCompleto } from './periodo.model';
 
 /** 'os' conta linhas; 'serv' soma a coluna QTD. */
@@ -54,7 +54,7 @@ export function calcularIndicadores(lista: Ordem[], medida: Medida, grupo: Grupo
   const grupos = new Map<string, LinhaGrupo>(), tipos = new Map<string, number>(), execPorDia = new Map<string, number>();
   const dias = new Map<string, { n: number; tipos: Map<string, number>; regs: Set<string> }>();
   for (const r of lista) {
-    const nome = r[grupo] || NI, h = num(r.hh), q = num(r.qtd), w = peso(r);
+    const nome = (grupo === 'turma' ? nomeDaTurma(r.turma) : r[grupo]) || NI, h = num(r.hh), q = num(r.qtd), w = peso(r);
     let g = grupos.get(nome);
     if (!g) grupos.set(nome, (g = { nome, exec: 0, pend: 0, total: 0, hh: 0, osExec: 0, osPend: 0 }));
     g.total += w;

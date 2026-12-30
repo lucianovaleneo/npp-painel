@@ -216,10 +216,11 @@ Prioridade definida pelo usuário: **manter o alimentador junto vale mais do que
 ### Equipes
 - `execucoesUnicas`: a mesma **OS + data de execução conta uma vez**. Fica a linha que já veio executada da planilha, antes da linha de teste; depois, a de prazo mais recente.
 - Semana de **segunda a domingo**. Abre no período mais recente com execução.
+- **`NOME` e `NOMEPD` são a mesma turma** (decisão do usuário, 30/12/2026): `nomeDaTurma` tira o `PD` do fim no ranking, na HE e na Visão geral. A OS mantém o texto da planilha (lista, edição e exportações de OS). Dia executado pelos dois nomes conta uma vez; o nome sem escala usa a do outro.
 - Ordena por nº de OS (padrão), QTD ou HH. OS sem `TURMA_EXECUTORA` fica fora, e a tela informa quantas.
 - **HE** (`heDe`): regra da coluna `HE (h)` da planilha. Por turma e dia com execução, 4 h; na escala `ADM (5X2)`, sábado e domingo valem 20 h. Na planilha a coluna dá 0 em tudo porque a fórmula aponta para colunas vazias (AI/AJ), então o painel calcula.
   - A escala é da turma (`escalasPorTurma`), não da linha. Turma **sem escala na base mostra "—"** (decisão confirmada pelo usuário em 25/12/2026); a fórmula original daria 4 h por dia também a ela. Feriados não entram na regra.
-  - Conferência: 14 a 20/12/2026 = 348 h; dezembro/2026 = 1.072 h; 2026 = 12.860 h.
+  - Conferência: 14 a 20/12/2026 = 364 h; dezembro/2026 = 1.096 h; 2026 = 13.068 h.
 - No detalhe da turma, os quadros de semana, mês, trimestre e ano partem da última execução dela no período escolhido.
 
 ### Mapa
@@ -463,10 +464,10 @@ Valores de referência do ranking (base atual, sem filtros, só OS com turma), c
 
 | Período de execução | Turmas | OS |
 |---|---|---|
-| 14 a 20/12/2026 | 79 | 735 |
-| Dezembro/2026 | 126 | 1.816 |
-| 4º trimestre/2026 | 187 | 4.356 |
-| 2026 | 340 | 22.402 |
+| 14 a 20/12/2026 | 77 | 735 |
+| Dezembro/2026 | 124 | 1.816 |
+| 4º trimestre/2026 | 184 | 4.356 |
+| 2026 | 335 | 22.402 |
 
 ---
 

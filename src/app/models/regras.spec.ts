@@ -61,12 +61,17 @@ describe('filtros', () => {
 });
 
 describe('equipes', () => {
-  it.each([['2026-12-14', '2026-12-20', 79, 735, 348], ['2026-12-01', '2026-12-31', 126, 1816, 1072], ['2026-10-01', '2026-12-31', 187, 4356, 2264], ['2026-01-01', '2026-12-31', 340, 22402, 12860]])(
+  it.each([['2026-12-14', '2026-12-20', 77, 735, 364], ['2026-12-01', '2026-12-31', 124, 1816, 1096], ['2026-10-01', '2026-12-31', 184, 4356, 2320], ['2026-01-01', '2026-12-31', 335, 22402, 13068]])(
     '%s a %s', (de, ate, turmas, os, he) => {
       const { ranking } = m.eq.classificar(m.eq.execucoesUnicas(ordens), de, ate, 'n', m.eq.escalasPorTurma(ordens));
       expect([ranking.length, ranking.reduce((a, g) => a + g.n, 0)]).toEqual([turmas, os]);
       if (he) expect(ranking.reduce((a, g) => a + (g.he || 0), 0)).toBe(he);
     });
+  it('NOME e NOMEPD são a mesma turma, com a escala de quem a tiver', () => {
+    expect(['CLB091349PD', 'CLB061638BPD', 'CLB091349'].map(m.ord.nomeDaTurma)).toEqual(['CLB091349', 'CLB061638B', 'CLB091349']);
+    const { ranking } = m.eq.classificar(m.eq.execucoesUnicas(ordens), '2026-01-01', '2026-12-31', 'n', m.eq.escalasPorTurma(ordens));
+    expect(ranking.filter((g) => g.turma.startsWith('CLB091349')).map((g) => [g.turma, g.escala])).toEqual([['CLB091349', 'TURNO (6X3)']]);
+  });
   it('HE: 4 h por dia; 20 h no fim de semana da escala 5x2; sem escala, sem valor', () => {
     expect(m.eq.heDe('ADM (5X2)', ['2026-12-18', '2026-12-19'])).toBe(24);
     expect(m.eq.heDe('TURNO (6X3)', ['2026-12-18', '2026-12-19'])).toBe(8);
