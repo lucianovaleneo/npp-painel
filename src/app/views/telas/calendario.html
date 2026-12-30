@@ -36,7 +36,7 @@
         @for (d of c.celulas(); track d.k; let i = $index) {
           <div class="day" [class.is-out]="d.fora" [class.is-today]="d.hoje" [class.is-weekend]="d.fimDeSemana" [class.is-selected]="d.k === c.dia()" [class.is-drop]="alvo() === d.k"
             tabindex="0" role="button" [attr.aria-label]="c.rotulo(d)" [style.--heat]="d.calor.toFixed(2)" [style.animation-delay.ms]="i * 12"
-            (click)="c.abrirDia(d.k)" (keydown.enter)="$event.target === $event.currentTarget && c.abrirDia(d.k)" (dragenter)="$event.preventDefault(); alvo.set(d.k)" (dragover)="$event.preventDefault(); alvo.set(d.k)" (dragleave)="sair($event, d.k)" (drop)="soltar($event, d.k)">
+            (click)="c.abrirDia(d.k)" (keydown.enter)="enter($event, d.k)" (dragenter)="$event.preventDefault(); alvo.set(d.k)" (dragover)="$event.preventDefault(); alvo.set(d.k)" (dragleave)="sair($event, d.k)" (drop)="soltar($event, d.k)">
             <div class="day__top">
               <span class="day__num">{{ d.dia }}</span>
               @if (d.agenda) {<button class="day__add" data-add [title]="c.dicaAgendar(d.k)" aria-label="Agendar ordem neste dia" (click)="$event.stopPropagation(); acoes.nova(d.k)"><svg icone="plus"></svg></button>}

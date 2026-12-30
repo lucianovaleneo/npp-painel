@@ -6,6 +6,7 @@ import { Area, DOMINIO, PERMISSOES_PADRAO, Papel, Pedido, PermissoesPorCargo, Us
 import { FirebaseService, traduzir } from './firebase.service';
 
 const SEM_ACESSO = 'Seu e-mail ainda não tem acesso ao painel. Peça ao administrador.';
+const nomeOk = (n: string) => { if (n.length < 2 || n.length > 80) throw new Error('Digite o nome da pessoa (de 2 a 80 letras).'); };
 const senhaOk = (s: string) => { if (s.length < 8) throw new Error('A senha precisa ter pelo menos 8 caracteres.'); };
 
 /** Login (Firebase Authentication) e perfis (coleção "users"). */
@@ -141,12 +142,17 @@ export class UsuariosService {
   async recusar(uid: string): Promise<void> {
     try { await deleteDoc(doc(this.fb.db, 'accessRequests', uid)); } catch (e) { throw traduzir(e); }
   }
-  async mudar(uid: string, d: { papel?: Papel; ativo?: boolean; area?: Area }): Promise<void> {
+  async mudar(uid: string, d: { nome?: string; papel?: Papel; ativo?: boolean; area?: Area }): Promise<void> {
+    if (d.nome !== undefined) { d = { ...d, nome: d.nome.trim() }; nomeOk(d.nome!); }
     try { await updateDoc(doc(this.fb.db, 'users', uid), d); } catch (e) { throw traduzir(e); }
+  }
+  /** Apaga o perfil, que é o que dá acesso. A conta de login continua no Authentication (apagá-la exige o console). */
+  async excluir(uid: string): Promise<void> {
+    try { await deleteDoc(doc(this.fb.db, 'users', uid)); } catch (e) { throw traduzir(e); }
   }
   async criar(nome: string, email: string, senha: string, papel: Papel, area: Area): Promise<void> {
     nome = nome.trim(); email = email.trim().toLowerCase();
-    if (nome.length < 2 || nome.length > 80) throw new Error('Digite o nome da pessoa.');
+    nomeOk(nome);
     senhaOk(senha);
     try {
       await this.fb.comOutraInstancia(async (auth) => {

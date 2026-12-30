@@ -16,6 +16,8 @@ export class UsuariosController {
   readonly permissoes = signal<PermissoesPorCargo>(this.usuarios.permissoes());
   readonly erro = signal('');
   readonly ocupado = signal(false);
+  /** uid do usuário esperando o segundo clique para ser excluído. */
+  readonly confirmando = signal('');
   /** O que pode ser escolhido em cada tipo de área: a tabela de regionais mais o que houver na base. */
   readonly opcoes = computed(() => {
     const t = this.ordens.regionais(), l = this.ordens.todas();
@@ -49,10 +51,16 @@ export class UsuariosController {
     return this.alterar(async () => { this.conferir(papel, area); await this.usuarios.aprovar(p, papel, area); }, 'Acesso liberado', p.email);
   }
   recusar(p: Pedido): Promise<boolean> { return this.alterar(() => this.usuarios.recusar(p.uid), 'Cadastro recusado', p.email); }
-  salvar(u: Usuario, papel: Papel, area: Area): Promise<boolean> {
-    return this.alterar(async () => { this.conferir(papel, area); await this.usuarios.mudar(u.uid, { papel, area }); }, 'Usuário atualizado', u.email);
+  salvar(u: Usuario, nome: string, papel: Papel, area: Area): Promise<boolean> {
+    return this.alterar(async () => { this.conferir(papel, area); await this.usuarios.mudar(u.uid, { nome, papel, area }); }, 'Usuário atualizado', u.email);
   }
   ativar(u: Usuario, ativo: boolean): Promise<boolean> { return this.alterar(() => this.usuarios.mudar(u.uid, { ativo }), ativo ? 'Usuário reativado' : 'Usuário desativado', u.email); }
+  /** O primeiro clique pede confirmação; o segundo exclui. */
+  async excluir(u: Usuario): Promise<void> {
+    if (this.confirmando() !== u.uid) { this.confirmando.set(u.uid); return; }
+    this.confirmando.set('');
+    await this.alterar(() => this.usuarios.excluir(u.uid), 'Usuário excluído', u.email);
+  }
   redefinirSenha(u: Usuario): Promise<boolean> { return this.tentar(async () => { await this.usuarios.enviarEmailDeSenha(u.email); this.toast.mostrar('E-mail enviado', u.email); }); }
   criar(nome: string, email: string, senha: string, papel: Papel, area: Area): Promise<boolean> {
     return this.tentar(async () => { this.conferir(papel, area); await this.usuarios.criar(nome, email, senha, papel, area); await this.listar(); this.toast.mostrar('Usuário criado'); });

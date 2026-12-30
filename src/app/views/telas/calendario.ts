@@ -25,6 +25,8 @@ export class Calendario implements OnDestroy {
   readonly buscar = adiar((q: string) => this.c.busca.set(q), 180);
 
   sair(e: DragEvent, k: string): void { if (this.alvo() === k && !(e.currentTarget as Element).contains(e.relatedTarget as Node)) this.alvo.set(''); }
+  /** Só o Enter no próprio dia abre a gaveta; o de um botão dentro dele segue normal. */
+  enter(e: Event, dia: string): void { if (e.target === e.currentTarget) this.c.abrirDia(dia); }
   soltar(e: DragEvent, k: string): void {
     e.preventDefault();
     const id = this.arraste.id;

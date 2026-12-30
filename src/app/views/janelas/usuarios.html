@@ -19,10 +19,12 @@
       <div class="conta-u" [class.is-off]="!u.ativo">
         <div><strong>{{ u.nome }}{{ u.uid === c.eu()?.uid ? ' (você)' : '' }}</strong><small>{{ u.email }} · {{ nomes[u.papel] }}{{ u.ativo ? '' : ' · desativado' }}</small></div>
         @if (u.uid !== c.eu()?.uid) {
+          <input #n type="text" aria-label="Nome" autocomplete="off" maxlength="80" [value]="u.nome" [disabled]="c.ocupado()">
           <app-acesso #e [papelInicial]="u.papel" [areaInicial]="u.area" [opcoes]="c.opcoes()" [travado]="c.ocupado()" />
-          <button type="button" class="btn btn--soft btn--sm" [disabled]="c.ocupado()" (click)="c.salvar(u, e.papel(), e.area())">Salvar</button>
+          <button type="button" class="btn btn--soft btn--sm" [disabled]="c.ocupado()" (click)="c.salvar(u, n.value, e.papel(), e.area())">Salvar</button>
           <button type="button" class="btn btn--ghost btn--sm" title="Envia um e-mail para a pessoa criar outra senha" [disabled]="c.ocupado()" (click)="c.redefinirSenha(u)">Redefinir senha</button>
           <button type="button" class="btn btn--ghost btn--sm" [disabled]="c.ocupado()" (click)="c.ativar(u, !u.ativo)">{{ u.ativo ? 'Desativar' : 'Reativar' }}</button>
+          <button type="button" class="btn btn--danger btn--sm" [disabled]="c.ocupado()" (click)="c.excluir(u)">{{ c.confirmando() === u.uid ? 'Confirmar exclusão' : 'Excluir' }}</button>
         }
       </div>
     }

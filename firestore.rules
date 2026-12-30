@@ -29,6 +29,7 @@ service cloud.firestore {
       // ninguém muda o próprio perfil: assim sempre sobra um administrador
       allow create: if admin() && valido();
       allow update: if admin() && valido() && uid != request.auth.uid && request.resource.data.email == resource.data.email;
+      allow delete: if admin() && uid != request.auth.uid;
     }
     // cadastro feito pela própria pessoa: só com e-mail corporativo confirmado; quem libera é o administrador
     match /accessRequests/{uid} {

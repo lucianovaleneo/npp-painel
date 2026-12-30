@@ -9,7 +9,7 @@ let seq = 0;
   selector: 'app-janela',
   imports: [Icone],
   template: `
-    <div class="modal" [class.is-closing]="j().saindo" (mousedown)="$event.target === $event.currentTarget && fechar()">
+    <div class="modal" [class.is-closing]="j().saindo" (mousedown)="fundo($event)">
       <div class="modal__box {{ classe() }}" role="dialog" aria-modal="true" [attr.aria-labelledby]="id">
         <div class="modal__head">
           <span class="modal__icon"><svg [icone]="icone()"></svg></span>
@@ -33,4 +33,7 @@ export class MolduraJanela {
   readonly id = `janela${++seq}`;
   private readonly janelas = inject(JanelaService);
   fechar(): void { this.janelas.fechar(this.j().n); }
+  // Método, e não expressão no template: um evento que devolve `false` é cancelado pelo Angular,
+  // e cancelar o mousedown impede o foco em qualquer campo da janela.
+  fundo(e: Event): void { if (e.target === e.currentTarget) this.fechar(); }
 }
